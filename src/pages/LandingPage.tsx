@@ -1,0 +1,398 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, X, Briefcase, ArrowRight, Plus } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useMarketplace } from '../context/MarketplaceContext';
+import { listPublicOpenJobs } from '../services/jobs/jobService';
+import { listProfessionalQuotes, submitQuote } from '../services/quotes/quoteService';
+import { createNotification } from '../services/notifications/notificationService';
+import { JobRequest, Quote } from '../types/marketplace';
+import { calculateDistanceKm } from '../utils/geohash';
+import { resolveCityCoordinates } from '../utils/geolocation';
+import { formatCurrency } from '../utils/formatters';
+import { JobFeedCard } from '../components/cards/JobFeedCard';
+import { SubmitQuoteModal } from '../components/modals/SubmitQuoteModal';
+import { CustomerProfileModal } from '../components/modals/CustomerProfileModal';
+import { CardSkeleton, EmptyState } from '../components/common/Feedback';
+
+export function LandingPage() {
+  const { firebaseUser, userProfile, professionalProfile } = useAuth();
+  const { categories, openChatWithParticipant, openLoginRequiredModal } = useMarketplace();
+  const navigate = useNavigate();
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [jobs, setJobs] = useState<JobRequest[]>([]);
+  const [myQuotes, setMyQuotes] = useState<Quote[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
+  const [quoteModalJob, setQuoteModalJob] = useState<JobRequest | null>(null);
+  const [profileCustomer, setProfileCustomer] = useState<{
+    id: string;
+    name: string;
+    photo?: string;
+    location: string;
+  } | null>(null);
+
+  const isApprovedPro = professionalProfile?.status === 'approved';
+
+  const loadJobs = useCallback(async () => {
+    setLoading(true);
+    try {
+      const openJobs = await listPublicOpenJobs(30);
+      setJobs(openJobs);
+      if (firebaseUser?.uid && isApprovedPro) {
+        const quotes = await listProfessionalQuotes(firebaseUser.uid).catch(() => []);
+        setMyQuotes(quotes);
+      } else {
+        setMyQuotes([]);
+      }
+    } catch {
+      setJobs([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [firebaseUser?.uid, isApprovedPro]);
+
+  useEffect(() => {
+    void loadJobs();
+  }, [loadJobs]);
+
+  const referenceCoords = useMemo(() => {
+    if (professionalProfile?.lat && professionalProfile?.lng) {
+      return { lat: professionalProfile.lat, lng: professionalProfile.lng };
+    }
+    if (userProfile?.location || userProfile?.postcode) {
+      return resolveCityCoordinates(userProfile.location || '', userProfile.postcode);
+    }
+    return null;
+  }, [professionalProfile?.lat, professionalProfile?.lng, userProfile?.location, userProfile?.postcode]);
+
+  const normalizedQuery = searchTerm.trim().toLowerCase();
+
+  const matchingCategories = useMemo(() => {
+    if (!normalizedQuery) return [];
+    return categories
+      .filter(
+        (c) =>
+          c.active &&
+          (c.name.toLowerCase().includes(normalizedQuery) ||
+            (c.description || '').toLowerCase().includes(normalizedQuery))
+      )
+      .slice(0, 3);
+  }, [categories, normalizedQuery]);
+
+  const featuredCategories = useMemo(
+    () =>
+      categories
+        .filter((category) => category.active)
+        .sort(
+          (a, b) =>
+            Number(b.popular) - Number(a.popular) || a.displayOrder - b.displayOrder
+        )
+        .slice(0, 4),
+    [categories]
+  );
+
+  const filteredJobs = useMemo(() => {
+    const withDistance = jobs.map((job) => ({
+      job,
+      distanceKm:
+        referenceCoords && typeof job.lat === 'number' && typeof job.lng === 'number'
+          ? calculateDistanceKm(referenceCoords.lat, referenceCoords.lng, job.lat, job.lng)
+          : undefined,
+    }));
+
+    if (!normalizedQuery) return withDistance;
+
+    return withDistance.filter(({ job }) => {
+      const haystack = `${job.title} ${job.categoryName} ${job.description} ${job.approximateLocation} ${job.postcode}`.toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [jobs, normalizedQuery, referenceCoords]);
+
+  const handleQuoteSubmit = async (data: {
+    price: number;
+    estimatedDuration: string;
+    description: string;
+  }) => {
+    if (!quoteModalJob || !professionalProfile) return;
+    await submitQuote({
+      jobId: quoteModalJob.id,
+      jobTitle: quoteModalJob.title,
+      customerId: quoteModalJob.customerId,
+      professional: professionalProfile,
+      price: data.price,
+      estimatedDuration: data.estimatedDuration,
+      description: data.description,
+    });
+    await createNotification({
+      userId: quoteModalJob.customerId,
+      type: 'new_quote',
+      title: 'New Quote Received',
+      body: `${professionalProfile.fullName} quoted ${formatCurrency(data.price)} for "${quoteModalJob.title}".`,
+      link: '/customer',
+    });
+    await loadJobs();
+  };
+
+  const handlePostJob = () => {
+    if (!firebaseUser) {
+      openLoginRequiredModal({ type: 'navigate', path: '/customer/post-job' });
+      return;
+    }
+    navigate('/customer/post-job');
+  };
+
+  return (
+    <div className="max-w-[1120px] mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 pb-8 space-y-7 sm:space-y-9">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--bc-border)] bg-[var(--bc-bg-card)] p-5 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-[#2684FF]/[0.08] blur-3xl"
+        />
+        <div className="max-w-2xl space-y-4">
+          <span className="bc-badge-verified">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--bc-success)]" />
+            Trusted local professionals
+          </span>
+          <div className="space-y-2.5">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em] leading-tight">
+              Home projects, handled by the right pros.
+            </h1>
+            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--bc-text-secondary)]">
+              Find trusted professionals, compare quotes, and get your next project moving.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <Link
+              to="/explore"
+              className="bc-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+            >
+              Explore services
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={handlePostJob}
+              className="bc-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Post a job
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Search Bar */}
+      <div className="space-y-2">
+        <div className="relative">
+          <Search
+            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--bc-text-secondary)] pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search services or jobs..."
+            aria-label="Search services or jobs"
+            className="bc-input bc-input-icon pr-10 bg-[var(--bc-bg-secondary)]"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {matchingCategories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 px-1">
+            <span className="text-xs text-[var(--bc-text-secondary)]">Services:</span>
+            {matchingCategories.map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/explore?category=${cat.id}`}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bc-bg-card)] border border-[var(--bc-border)] text-xs font-medium text-[#2684FF] hover:border-[#2684FF] transition-colors"
+              >
+                <span>{cat.name}</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {featuredCategories.length > 0 && (
+        <section aria-labelledby="featured-services-heading" className="space-y-3">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--bc-text-secondary)]">
+                Find your specialist
+              </p>
+              <h2
+                id="featured-services-heading"
+                className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight"
+              >
+                Popular services
+              </h2>
+            </div>
+            <Link
+              to="/explore"
+              className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-[var(--bc-text-secondary)] transition-colors hover:text-[var(--bc-text-primary)]"
+            >
+              See all
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {featuredCategories.map((category, index) => (
+              <Link
+                key={category.id}
+                to={`/explore?category=${category.id}`}
+                className="bc-service-card group flex min-h-24 items-center gap-4"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--bc-bg-elevated)] font-display text-sm font-bold text-[var(--bc-text-secondary)]">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-semibold text-[var(--bc-text-primary)]">
+                    {category.name}
+                  </span>
+                  {category.description && (
+                    <span className="mt-1 block line-clamp-1 text-xs leading-relaxed text-[var(--bc-text-secondary)]">
+                      {category.description}
+                    </span>
+                  )}
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 text-[var(--bc-text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--bc-text-primary)]"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Client Job Posts Feed */}
+      <section aria-label="Client job posts" className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--bc-text-secondary)]">
+              Marketplace
+            </p>
+            <h2 className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight">
+              Latest job requests
+            </h2>
+          </div>
+          {!loading && (
+            <span className="font-mono-tabular text-xs text-[var(--bc-text-secondary)]">
+              {filteredJobs.length} open
+            </span>
+          )}
+        </div>
+        {loading ? (
+          <CardSkeleton rows={4} />
+        ) : filteredJobs.length === 0 ? (
+          <EmptyState
+            icon={Briefcase}
+            title={normalizedQuery ? 'No matching jobs found' : 'No open jobs posted yet'}
+            description={
+              normalizedQuery
+                ? `No open jobs matched "${searchTerm.trim()}". Try another trade or explore local pros.`
+                : 'Client service requests will appear here as soon as they are posted.'
+            }
+            actionLabel={normalizedQuery ? 'Clear Search' : 'Post a Job'}
+            onAction={
+              normalizedQuery
+                ? () => setSearchTerm('')
+                : handlePostJob
+            }
+          />
+        ) : (
+          filteredJobs.map(({ job, distanceKm }) => {
+            const isOwnJob = firebaseUser?.uid === job.customerId;
+            return (
+              <JobFeedCard
+                key={job.id}
+                job={job}
+                distanceKm={distanceKm}
+                expanded={expandedJobId === job.id}
+                onToggleExpand={() =>
+                  setExpandedJobId((prev) => (prev === job.id ? null : job.id))
+                }
+                onViewProfile={() =>
+                  setProfileCustomer({
+                    id: job.customerId,
+                    name: job.customerName,
+                    photo: job.customerPhoto,
+                    location: job.approximateLocation,
+                  })
+                }
+                isOwnJob={isOwnJob}
+                canQuote={Boolean(isApprovedPro && !isOwnJob)}
+                alreadyQuoted={myQuotes.some((q) => q.jobId === job.id)}
+                actionHint={
+                  !firebaseUser
+                    ? 'Log in as an approved professional to chat or submit a quote.'
+                    : !isApprovedPro && !isOwnJob
+                    ? 'Verified professionals can chat and send quotes on open jobs.'
+                    : undefined
+                }
+                onChatNow={
+                  !firebaseUser
+                    ? () =>
+                        openLoginRequiredModal({
+                          type: 'open_chat',
+                          customerId: job.customerId,
+                          customerName: job.customerName,
+                          customerPhoto: job.customerPhoto || '',
+                          jobId: job.id,
+                          fallbackPath: '/',
+                        })
+                    : isApprovedPro && professionalProfile && !isOwnJob
+                    ? () => {
+                        void openChatWithParticipant({
+                          customerId: job.customerId,
+                          customerName: job.customerName,
+                          customerPhoto: job.customerPhoto || '',
+                          professionalId: professionalProfile.userId,
+                          professionalName: professionalProfile.fullName,
+                          professionalPhoto: professionalProfile.photoUrl || '',
+                          jobId: job.id,
+                        }).then((conv) => {
+                          if (conv && window.innerWidth < 768) {
+                            navigate('/chats');
+                          }
+                        });
+                      }
+                    : undefined
+                }
+                onSubmitQuote={
+                  isApprovedPro && !isOwnJob ? () => setQuoteModalJob(job) : undefined
+                }
+              />
+            );
+          })
+        )}
+      </section>
+
+      <CustomerProfileModal
+        customer={profileCustomer}
+        openJobs={jobs}
+        onClose={() => setProfileCustomer(null)}
+      />
+
+      <SubmitQuoteModal
+        job={quoteModalJob}
+        onClose={() => setQuoteModalJob(null)}
+        onSubmit={handleQuoteSubmit}
+      />
+    </div>
+  );
+}

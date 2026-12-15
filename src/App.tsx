@@ -1,0 +1,167 @@
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
+import { MarketplaceProvider } from './context/MarketplaceContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { AppShell } from './components/layout/AppShell';
+import { ProtectedRoute } from './routes/ProtectedRoute';
+import { CardSkeleton } from './components/common/Feedback';
+
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const AuthPage = lazy(() =>
+  import('./pages/auth/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const ApplyProPage = lazy(() =>
+  import('./pages/auth/ApplyProPage').then((m) => ({ default: m.ApplyProPage }))
+);
+const ExplorePage = lazy(() =>
+  import('./pages/ExplorePage').then((m) => ({ default: m.ExplorePage }))
+);
+const ProfessionalPublicProfilePage = lazy(() =>
+  import('./pages/ProfessionalPublicProfilePage').then((m) => ({
+    default: m.ProfessionalPublicProfilePage,
+  }))
+);
+const CustomerDashboardPage = lazy(() =>
+  import('./pages/customer/CustomerDashboardPage').then((m) => ({
+    default: m.CustomerDashboardPage,
+  }))
+);
+const PostJobPage = lazy(() =>
+  import('./pages/customer/PostJobPage').then((m) => ({ default: m.PostJobPage }))
+);
+const ProfessionalDashboardPage = lazy(() =>
+  import('./pages/professional/ProfessionalDashboardPage').then((m) => ({
+    default: m.ProfessionalDashboardPage,
+  }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const ChatsPage = lazy(() =>
+  import('./pages/ChatsPage').then((m) => ({ default: m.ChatsPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="max-w-[1100px] mx-auto px-4 py-12">
+      <CardSkeleton rows={5} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <MarketplaceProvider>
+            <BrowserRouter>
+              <AppShell>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/signup" element={<RegisterPage />} />
+                    <Route path="/apply-pro" element={<ApplyProPage />} />
+                    <Route path="/auth" element={<AuthPage />} />
+                    <Route path="/explore" element={<ExplorePage />} />
+                    <Route
+                      path="/professionals/:profId"
+                      element={<ProfessionalPublicProfilePage />}
+                    />
+
+                    <Route
+                      path="/customer"
+                      element={
+                        <ProtectedRoute allowedRoles={['customer', 'admin']}>
+                          <CustomerDashboardPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/customer/post-job"
+                      element={
+                        <ProtectedRoute allowedRoles={['customer', 'admin']}>
+                          <PostJobPage />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    <Route
+                      path="/professional"
+                      element={
+                        <ProtectedRoute allowedRoles={['professional', 'admin']}>
+                          <ProfessionalDashboardPage defaultSection="overview" />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/professional/jobs"
+                      element={
+                        <ProtectedRoute allowedRoles={['professional', 'admin']}>
+                          <ProfessionalDashboardPage defaultSection="jobs" />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/professional/bookings"
+                      element={
+                        <ProtectedRoute allowedRoles={['professional', 'admin']}>
+                          <ProfessionalDashboardPage defaultSection="bookings" />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    <Route
+                      path="/admin"
+                      element={
+                        <ProtectedRoute allowedRoles={['admin']}>
+                          <AdminDashboardPage />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    <Route
+                      path="/chats"
+                      element={
+                        <ProtectedRoute>
+                          <ChatsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/profile"
+                      element={
+                        <ProtectedRoute>
+                          <ProfilePage />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </AppShell>
+            </BrowserRouter>
+          </MarketplaceProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}

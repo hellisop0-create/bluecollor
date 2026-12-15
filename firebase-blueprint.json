@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account and private PII profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "location": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "postcode": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["customer", "professional", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "fcmTokens": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ProfessionalProfile": {
+      "title": "ProfessionalProfile",
+      "description": "Marketplace profile, credentials, metrics, and level for a service professional.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "skills": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "bio": { "type": "string", "maxLength": 1500 },
+        "serviceArea": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 80 },
+        "postcode": { "type": "string", "maxLength": 20 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "geohash": { "type": "string", "maxLength": 16 },
+        "serviceAreas": { "type": "array" },
+        "qualifications": { "type": "array" },
+        "certificates": { "type": "array" },
+        "insuranceDocUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "level": { "type": "number" },
+        "completedJobs": { "type": "number" },
+        "satisfiedClients": { "type": "number" },
+        "averageRating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "profileCompletion": { "type": "number" },
+        "available": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "categoryId", "categoryName", "serviceArea", "status", "level", "completedJobs", "satisfiedClients", "averageRating", "reviewCount", "createdAt", "updatedAt"]
+    },
+    "JobRequest": {
+      "title": "JobRequest",
+      "description": "Customer service job request with approximate discovery location.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhoto": { "type": "string", "maxLength": 1000 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "requirements": { "type": "string", "maxLength": 1000 },
+        "photos": { "type": "array" },
+        "approximateLocation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 80 },
+        "postcode": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "geohash": { "type": "string", "maxLength": 16 },
+        "preferredDate": { "type": "string", "maxLength": 40 },
+        "matchingRadiusKm": { "type": "number" },
+        "matchedProfessionalIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "quoted", "booked", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "title", "categoryId", "categoryName", "description", "approximateLocation", "postcode", "status", "createdAt", "updatedAt"]
+    },
+    "JobPrivateAddress": {
+      "title": "JobPrivateAddress",
+      "description": "Exact street address isolated until booking confirmation.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "exactAddress": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "accessNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "exactAddress", "createdAt"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Price and scope quote submitted by an approved professional.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "professionalPhoto": { "type": "string", "maxLength": 1000 },
+        "professionalLevel": { "type": "number" },
+        "professionalRating": { "type": "number" },
+        "price": { "type": "number" },
+        "priceCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "estimatedDuration": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "customerId", "professionalId", "professionalName", "price", "estimatedDuration", "description", "status", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Confirmed service booking derived from an accepted quote.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quoteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "exactAddress": { "type": "string", "maxLength": 240 },
+        "appointmentDate": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "agreedPrice": { "type": "number" },
+        "agreedPriceCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "provider_not_configured", "pending_completion", "settled"] },
+        "reviewed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "quoteId", "customerId", "customerName", "professionalId", "professionalName", "title", "categoryName", "appointmentDate", "agreedPrice", "status", "paymentStatus", "reviewed", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer rating and review for a completed booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["approved", "flagged"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "jobId", "customerId", "customerName", "professionalId", "rating", "status", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Two-participant real-time messaging thread.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhoto": { "type": "string", "maxLength": 1000 },
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "professionalPhoto": { "type": "string", "maxLength": 1000 },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadBy": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "customerId", "customerName", "professionalId", "professionalName", "lastMessage", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "readBy", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "link": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "read", "createdAt"]
+    },
+    "LevelUpgradeRequest": {
+      "title": "LevelUpgradeRequest",
+      "description": "Professional promotion request for Level 1 to Level 4.",
+      "type": "object",
+      "properties": {
+        "professionalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "professionalPhoto": { "type": "string", "maxLength": 1000 },
+        "currentLevel": { "type": "number" },
+        "requestedLevel": { "type": "number" },
+        "satisfiedClients": { "type": "number" },
+        "completedJobs": { "type": "number" },
+        "averageRating": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["professionalId", "professionalName", "currentLevel", "requestedLevel", "satisfiedClients", "completedJobs", "averageRating", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Configurable home service category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "iconName": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "active", "popular", "displayOrder", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Marketplace matching radius, level thresholds, and provider configuration.",
+      "type": "object",
+      "properties": {
+        "defaultMatchingRadiusKm": { "type": "number" },
+        "maxMatchingRadiusKm": { "type": "number" },
+        "levelThresholds": { "type": "object" },
+        "supportedAreas": { "type": "array" },
+        "paymentProviderConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["defaultMatchingRadiusKm", "maxMatchingRadiusKm", "levelThresholds", "supportedAreas", "paymentProviderConfigured", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable audit log of administrator actions.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records and role state."
+    },
+    "/professionals/{profId}": {
+      "schema": { "$ref": "#/entities/ProfessionalProfile" },
+      "description": "Service professional profiles, credentials, and levels."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobRequest" },
+      "description": "Customer service job requests with approximate discovery coordinates."
+    },
+    "/jobs/{jobId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/JobPrivateAddress" },
+      "description": "Exact street address isolated from public discovery."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "Quotes submitted by approved professionals."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Confirmed customer bookings and payment workflow state."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer ratings and reviews tied 1:1 to completed bookings."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Real-time conversation metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a conversation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notification center records."
+    },
+    "/levelUpgradeRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/LevelUpgradeRequest" },
+      "description": "Professional Level 1-4 promotion requests."
+    },
+    "/serviceCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "Admin-managed home service categories."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform-wide matching radius and level threshold settings."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable audit trail of admin decisions."
+    }
+  }
+}

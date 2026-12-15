@@ -1,0 +1,524 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================
+   BLUECOLLOR / SERVORA THEME VARIABLES
+========================================= */
+
+@layer base {
+  :root {
+    --bc-bg-main: #F4F5F7;
+    --bc-bg-secondary: #FFFFFF;
+    --bc-bg-card: #FFFFFF;
+    --bc-bg-elevated: #EBEDF0;
+
+    --bc-blue-primary: #2684FF;
+    --bc-blue-bright: #4DA3FF;
+    --bc-blue-light: #2684FF;
+
+    --bc-cta-bg: #0D0E12;
+    --bc-cta-hover: #1E2028;
+    --bc-cta-text: #FFFFFF;
+
+    --bc-text-primary: #0D0E12;
+    --bc-text-secondary: #5C5E66;
+
+    --bc-border: #D9DCE1;
+
+    --bc-success: #16A34A;
+    --bc-success-bg: rgba(22, 163, 74, 0.12);
+    --bc-warning: #D99B26;
+    --bc-error: #D9413D;
+
+    --bc-glass-bg: #FFFFFF;
+    --bc-card-shadow: none;
+
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .dark {
+    --bc-bg-main: #0D0E12;
+    --bc-bg-secondary: #14161B;
+    --bc-bg-card: #181A20;
+    --bc-bg-elevated: #21242C;
+
+    --bc-blue-primary: #2684FF;
+    --bc-blue-bright: #4DA3FF;
+    --bc-blue-light: #2684FF;
+
+    --bc-cta-bg: #FFFFFF;
+    --bc-cta-hover: #F3F4F6;
+    --bc-cta-text: #0D0E12;
+
+    --bc-text-primary: #F8F9FA;
+    --bc-text-secondary: #9CA3AF;
+
+    --bc-border: #262932;
+
+    --bc-success: #22C55E;
+    --bc-success-bg: rgba(34, 197, 94, 0.14);
+    --bc-warning: #F5B942;
+    --bc-error: #EF5350;
+
+    --bc-glass-bg: #14161B;
+    --bc-card-shadow: none;
+  }
+
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    background-color: var(--bc-bg-main);
+    color: var(--bc-text-primary);
+  }
+
+  body {
+    background-color: var(--bc-bg-main);
+    color: var(--bc-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* =========================================
+   GLOBAL SURFACES
+========================================= */
+
+@layer components {
+.bc-app-bg {
+  background-color: var(--bc-bg-main);
+}
+
+.bc-surface {
+  background: var(--bc-bg-card);
+  border: 1px solid var(--bc-border);
+}
+
+.bc-surface-elevated {
+  background: var(--bc-bg-elevated);
+  border: 1px solid var(--bc-border);
+}
+
+.bc-glass {
+  background: var(--bc-glass-bg);
+  border: 1px solid var(--bc-border);
+}
+
+.bc-blue-glow {
+  border-color: var(--bc-border);
+}
+
+.bc-service-card {
+  background: var(--bc-bg-card);
+  border: 1px solid var(--bc-border);
+  border-radius: 1rem;
+  padding: 1.125rem;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.bc-service-card:hover {
+  background: var(--bc-bg-elevated);
+  border-color: #383C47;
+  transform: translateY(-2px);
+}
+
+.bc-badge-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background-color: var(--bc-success-bg);
+  color: var(--bc-success);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.bc-btn-primary {
+  background-color: var(--bc-cta-bg);
+  color: var(--bc-cta-text);
+  border: 1px solid transparent;
+
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.bc-btn-primary:hover:not(:disabled) {
+  background-color: var(--bc-cta-hover);
+}
+
+.bc-btn-primary:active:not(:disabled) {
+  opacity: 0.9;
+}
+
+.bc-btn-secondary {
+  background-color: var(--bc-bg-elevated);
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-border);
+
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.bc-btn-secondary:hover:not(:disabled) {
+  border-color: #4D4F55;
+  background-color: var(--bc-bg-card);
+}
+
+/* =========================================
+   INPUTS
+========================================= */
+
+.bc-input {
+  width: 100%;
+  min-height: 44px;
+
+  border-radius: 0.75rem;
+  border: 1px solid var(--bc-border);
+
+  background-color: var(--bc-bg-secondary);
+  padding: 0.625rem 0.875rem;
+
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  color: var(--bc-text-primary);
+
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.bc-input::placeholder {
+  color: var(--bc-text-secondary);
+  opacity: 0.85;
+}
+
+.bc-input:focus {
+  outline: none;
+  border-color: var(--bc-blue-primary);
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.12);
+}
+
+.bc-input-icon {
+  padding-left: 2.5rem;
+}
+
+/* =========================================
+   GLOBAL SELECT STYLING
+========================================= */
+
+select,
+select.bc-input {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+
+  width: 100%;
+  min-height: 46px;
+
+  padding: 10px 42px 10px 14px !important;
+
+  border: 1px solid var(--bc-border) !important;
+  border-radius: 12px !important;
+
+  background-color: var(--bc-bg-secondary) !important;
+  color: var(--bc-text-primary) !important;
+
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+
+  cursor: pointer;
+  outline: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235C5E66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 18px !important;
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.dark select,
+.dark select.bc-input {
+  background-color: var(--bc-bg-card) !important;
+  color: var(--bc-text-primary) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+select:hover:not(:disabled) {
+  border-color: var(--bc-blue-primary) !important;
+}
+
+select:focus,
+select.bc-input:focus {
+  outline: none !important;
+  border-color: var(--bc-blue-primary) !important;
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.13) !important;
+}
+
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+select option {
+  background-color: var(--bc-bg-card);
+  color: var(--bc-text-primary);
+}
+
+/* =========================================
+   CUSTOM DROPDOWN CLASS SYSTEM
+   For custom React dropdown components
+========================================= */
+
+.bc-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.bc-dropdown-trigger {
+  width: 100%;
+  min-height: 46px;
+
+  padding: 0.7rem 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  border: 1px solid var(--bc-border);
+  border-radius: 16px;
+
+  background: var(--bc-bg-secondary);
+  color: var(--bc-text-primary);
+
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    background-color 250ms ease;
+}
+
+.dark .bc-dropdown-trigger {
+  background: var(--bc-bg-card);
+}
+
+.bc-dropdown-trigger:hover {
+  border-color: var(--bc-blue-primary);
+}
+
+.bc-dropdown-trigger:focus-visible {
+  outline: none;
+  border-color: var(--bc-blue-primary);
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.13);
+}
+
+.bc-dropdown-chevron {
+  flex-shrink: 0;
+  transition: transform 250ms ease;
+}
+
+.bc-dropdown[data-open="true"] .bc-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.bc-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+
+  background: var(--bc-bg-card);
+  color: var(--bc-text-primary);
+
+  border: 1px solid var(--bc-border);
+  border-radius: 16px;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+
+  transform-origin: top center;
+
+  animation: bc-dropdown-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark .bc-dropdown-menu {
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.4);
+}
+
+.bc-dropdown-option {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 11px 13px;
+
+  border-radius: 12px;
+  border: none;
+
+  color: var(--bc-text-primary);
+  background: transparent;
+
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    padding-left 180ms ease;
+}
+
+.bc-dropdown-option:hover {
+  background: rgba(38, 132, 255, 0.08);
+  padding-left: 17px;
+}
+
+.bc-dropdown-option[aria-selected="true"] {
+  background: rgba(38, 132, 255, 0.12);
+  color: var(--bc-blue-primary);
+  font-weight: 600;
+}
+
+@keyframes bc-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   UPLOAD ZONE
+========================================= */
+
+.bc-upload-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+
+  border-radius: 0.75rem;
+  border: 1px dashed var(--bc-border);
+
+  background-color: var(--bc-bg-secondary);
+
+  font-size: 0.75rem;
+  color: var(--bc-text-secondary);
+
+  cursor: pointer;
+
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.bc-upload-zone:hover {
+  border-color: #2684FF;
+  color: var(--bc-text-primary);
+}
+
+/* =========================================
+   SAFE AREA
+========================================= */
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-dropdown-menu {
+    animation: none;
+  }
+
+  .bc-dropdown *,
+  select {
+    transition: none !important;
+  }
+}
+}

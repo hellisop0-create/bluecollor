@@ -1,0 +1,8 @@
+{
+  "name": "BLUE COLLOR",
+  "description": "Two-sided home services marketplace connecting homeowners with verified local tradespeople, real-time quotes, bookings, and chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
