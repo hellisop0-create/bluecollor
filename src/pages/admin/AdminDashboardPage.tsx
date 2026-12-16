@@ -325,7 +325,7 @@ export function AdminDashboardPage() {
         {/* Sidebar Navigation */}
         <aside className="lg:col-span-3 bc-surface-elevated rounded-2xl p-3 space-y-1 bc-blue-glow">
           <div className="px-3 py-3 border-b border-[var(--bc-border)] mb-2">
-            <p className="text-[11px] font-semibold text-[#8CC8FF]">{t('Blue Collor Operations')}</p>
+            <p className="text-[11px] font-semibold text-[#8CC8FF]">{t('Kaarshud Operations')}</p>
             <h1 className="text-base font-bold text-[var(--bc-text-primary)] mt-0.5">
               Admin Console
             </h1>

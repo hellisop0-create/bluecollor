@@ -1,6 +1,6 @@
 import { LevelThresholds, PlatformSettings, ServiceCategory } from '../types/marketplace';
 
-export const BRAND_NAME = 'Blue Collor';
+export const BRAND_NAME = 'Kaarshud';
 export const BOOTSTRAP_ADMIN_EMAIL = 'grandszaheer01@gmail.com';
 
 export const CURRENCY_CONFIG = {

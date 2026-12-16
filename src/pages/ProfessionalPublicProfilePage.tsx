@@ -205,7 +205,7 @@ export function ProfessionalPublicProfilePage() {
         <section className="md:col-span-7 bc-surface rounded-2xl p-6 space-y-4">
           <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">{t('About')}</h2>
           <p className="text-sm text-[var(--bc-text-secondary)] leading-relaxed whitespace-pre-line">
-            {pro.bio || `Verified ${pro.categoryName} specialist on Blue Collor.`}
+            {pro.bio || `Verified ${pro.categoryName} specialist on Kaarshud.`}
           </p>
 
           <div className="pt-4 border-t border-[var(--bc-border)] space-y-2">
@@ -239,7 +239,7 @@ export function ProfessionalPublicProfilePage() {
               </p>
               <div className="flex items-center gap-2 text-xs text-[#00B96B]">
                 <FileCheck className="w-4 h-4" />
-                <span>{t('Documents verified by Blue Collor Admin')}</span>
+                <span>{t('Documents verified by Kaarshud Admin')}</span>
               </div>
             </div>
           )}

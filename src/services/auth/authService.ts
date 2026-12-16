@@ -160,13 +160,13 @@ export async function ensureUserProfile(
 
     const desiredRole: UserRole = overrides?.role === 'professional' ? 'professional' : 'customer';
     const fullName = sanitizeText(
-      overrides?.fullName || user.displayName || user.email?.split('@')[0] || 'Blue Collor Member',
+      overrides?.fullName || user.displayName || user.email?.split('@')[0] || 'Kaarshud Member',
       VALIDATION_LIMITS.fullNameMax
     );
 
     const payload = {
       uid: user.uid,
-      fullName: fullName.length >= 2 ? fullName : 'Blue Collor Member',
+      fullName: fullName.length >= 2 ? fullName : 'Kaarshud Member',
       email: sanitizeText(user.email || '', VALIDATION_LIMITS.emailMax),
       phone: sanitizeText(overrides?.phone || '', VALIDATION_LIMITS.phoneMax),
       photoUrl: sanitizeText(overrides?.photoUrl || user.photoURL || '', 1000),

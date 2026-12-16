@@ -231,7 +231,7 @@ export function RegisterPage() {
           </h1>
 
           <p className="text-xs text-[var(--bc-text-secondary)]">
-            Join BlueCollor and get started today.
+            Join Kaarshud and get started today.
           </p>
         </div>
 

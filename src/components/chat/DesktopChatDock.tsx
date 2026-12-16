@@ -60,7 +60,7 @@ export function DesktopChatDock() {
               <div className="h-[430px] flex flex-col">
                 <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bc-bg-elevated)] border-b border-[var(--bc-border)]">
                   <span className="text-[11px] font-medium text-[#8CC8FF] truncate">
-                    Live Chat · Blue Collor
+                    Live Chat · Kaarshud
                   </span>
                   <div className="flex items-center gap-1">
                     <button

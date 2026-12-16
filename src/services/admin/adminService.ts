@@ -240,7 +240,7 @@ export async function adminReviewProfessional(params: {
           : `Account Status: ${params.status}`,
       body:
         params.status === 'approved'
-          ? 'Welcome to Blue Collor! Your profile is now live and eligible for nearby jobs and quotes.'
+          ? 'Welcome to Kaarshud! Your profile is now live and eligible for nearby jobs and quotes.'
           : params.rejectionReason || `Your professional status was updated to ${params.status}.`,
       link: '/professional',
     });

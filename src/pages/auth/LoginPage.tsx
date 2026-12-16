@@ -89,7 +89,7 @@ export function LoginPage() {
           <p className="text-xs text-[var(--bc-text-secondary)]">
             {mode === 'forgot'
               ? t('Enter your email to receive a password reset link.')
-              : t('Sign in to continue to Blue Collor.')}
+              : t('Sign in to continue to Kaarshud.')}
           </p>
         </div>
 

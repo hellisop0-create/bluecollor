@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
@@ -30,16 +31,21 @@ export function BrandWordmark({
   showMark?: boolean;
   size?: 'sm' | 'md';
 }) {
+  const { theme } = useTheme();
+
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap shrink-0">
-      {showMark && <LogoMark size={size === 'sm' ? 24 : 30} />}
-      <span
-        className={`font-display font-bold tracking-tight text-[var(--bc-text-primary)] ${
-          size === 'sm' ? 'text-[15px]' : 'text-lg'
-        }`}
-      >
-        Blue <span className="text-[#2684FF]">Collor</span>
-      </span>
+      {showMark ? (
+        <img
+          src={theme === 'light' ? '/kaarshud-logo-light.png' : '/kaarshud-logo.png'}
+          alt="Kaarshud"
+          className={size === 'sm' ? 'h-10 w-auto' : 'h-12 w-auto'}
+        />
+      ) : (
+        <span className={`font-display font-bold tracking-tight text-[var(--bc-text-primary)] ${size === 'sm' ? 'text-[15px]' : 'text-lg'}`}>
+          Kaarshud
+        </span>
+      )}
     </span>
   );
 }

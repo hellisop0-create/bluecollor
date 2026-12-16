@@ -1,6 +1,8 @@
 import { FRENCH_CITY_PRESETS, FrenchCityPreset } from '../config/marketplace';
 import { calculateDistanceKm } from './geohash';
 
+const MAX_SUPPORTED_LOCATION_DISTANCE_KM = 250;
+
 export interface BrowserLocationResult {
   ok: true;
   lat: number;
@@ -10,12 +12,14 @@ export interface BrowserLocationResult {
 
 export interface BrowserLocationError {
   ok: false;
-  reason: 'unsupported' | 'denied' | 'unavailable' | 'timeout';
+  reason: 'unsupported' | 'denied' | 'unavailable' | 'timeout' | 'outside_service_area';
   message: string;
 }
 
 /**
  * Explicitly triggered by user action only. Never runs silently on page load.
+ * The marketplace currently serves France, so distant coordinates must not be
+ * mapped to an arbitrary French city just because it is the closest preset.
  */
 export function requestBrowserLocation(): Promise<
   BrowserLocationResult | BrowserLocationError
@@ -34,6 +38,18 @@ export function requestBrowserLocation(): Promise<
         const lat = Number(position.coords.latitude.toFixed(4));
         const lng = Number(position.coords.longitude.toFixed(4));
         const nearestCity = findNearestFrenchCity(lat, lng);
+        const distanceKm = calculateDistanceKm(lat, lng, nearestCity.lat, nearestCity.lng);
+
+        if (distanceKm > MAX_SUPPORTED_LOCATION_DISTANCE_KM) {
+          resolve({
+            ok: false,
+            reason: 'outside_service_area',
+            message: 'You are not able to use this option outside France.',
+          });
+          window.dispatchEvent(new CustomEvent('kaarshud:location-error', { detail: 'You are not able to use this option outside France.' }));
+          return;
+        }
+
         resolve({
           ok: true,
           lat,

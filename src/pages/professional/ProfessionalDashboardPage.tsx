@@ -263,7 +263,7 @@ export function ProfessionalDashboardPage({
     return (
       <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[#8CC8FF]">{t('Blue Collor Verification')}</p>
+          <p className="text-xs font-semibold text-[#8CC8FF]">{t('Kaarshud Verification')}</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--bc-text-primary)]">
             {professionalProfile?.status === 'rejected'
               ? 'Update & Resubmit Application'
@@ -554,7 +554,7 @@ export function ProfessionalDashboardPage({
               Application Under Review
             </h2>
             <p className="text-sm text-[var(--bc-text-secondary)] leading-relaxed">
-              Your professional application is currently pending verification by the Blue Collor
+              Your professional application is currently pending verification by the Kaarshud
               admin team. Until approved, your profile is hidden from public searches and nearby
               job feeds and quote submissions are locked.
             </p>

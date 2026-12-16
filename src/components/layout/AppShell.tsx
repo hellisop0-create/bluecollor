@@ -16,6 +16,7 @@ export function AppShell({
 }) {
   const { language, setLanguage, t } = useLocale();
   const [open, setOpen] = useState(false);
+  const [locationError, setLocationError] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,6 +42,14 @@ export function AppShell({
     };
   }, []);
 
+  useEffect(() => {
+    const handleLocationError = (event: Event) => {
+      setLocationError((event as CustomEvent<string>).detail);
+    };
+
+    window.addEventListener('kaarshud:location-error', handleLocationError);
+    return () => window.removeEventListener('kaarshud:location-error', handleLocationError);
+  }, []);
   const languages = [
     { value: 'en', label: 'English' },
     { value: 'fr', label: 'Français' },
@@ -54,7 +63,7 @@ export function AppShell({
       <div className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 pt-3 safe-top flex items-center justify-between">
         <Link
           to="/"
-          aria-label={t('Blue Collor Home')}
+          aria-label={t('Kaarshud Home')}
           className="inline-flex items-center"
         >
           <BrandWordmark size="sm" />
@@ -126,6 +135,35 @@ export function AppShell({
       <FloatingChatButton />
       <MobileBottomNav />
       <DesktopChatDock />
+      {locationError && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="location-error-title"
+          onClick={() => setLocationError('')}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-[var(--bc-border)] bg-[var(--bc-bg-card)] p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-red-500/10 text-[var(--bc-error)]">
+              <span className="text-xl font-bold" aria-hidden="true">!</span>
+            </div>
+            <h2 id="location-error-title" className="text-lg font-bold text-[var(--bc-text-primary)]">
+              Location unavailable
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--bc-text-secondary)]">{locationError}</p>
+            <button
+              type="button"
+              onClick={() => setLocationError('')}
+              className="mt-5 w-full rounded-xl bg-[var(--bc-cta-bg)] px-4 py-3 text-sm font-semibold text-[var(--bc-cta-text)]"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
       <LoginRequiredModal />
     </div>
   );

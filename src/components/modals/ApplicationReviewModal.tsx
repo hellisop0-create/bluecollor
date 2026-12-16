@@ -25,7 +25,7 @@ export function ApplicationReviewModal({ open, onContinue }: ApplicationReviewMo
             Application Under Review
           </h2>
           <p className="text-sm text-[var(--bc-text-secondary)] leading-relaxed">
-            Thank you for applying to join Blue Collor. Our verification team is inspecting your
+            Thank you for applying to join Kaarshud. Our verification team is inspecting your
             credentials and qualification documents. You can track your review status from your
             dashboard while we complete verification.
           </p>
