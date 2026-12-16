@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayUnion,
   collection,
   doc,
   getDoc,
@@ -23,6 +24,11 @@ export function buildConversationId(customerId: string, professionalId: string):
   return [customerId, professionalId].sort().join('__');
 }
 
+function normalizeParticipantName(rawName: string | undefined, fallback: string): string {
+  const cleaned = sanitizeText(rawName || '', 100).trim();
+  return cleaned.length >= 2 ? cleaned : fallback;
+}
+
 export async function ensureConversation(params: {
   customerId: string;
   customerName: string;
@@ -40,15 +46,19 @@ export async function ensureConversation(params: {
     if (snap.exists()) {
       return { id: snap.id, ...(snap.data() as Omit<Conversation, 'id'>) };
     }
-    const payload = {
+
+    const safeCustomerName = normalizeParticipantName(params.customerName, 'Customer');
+    const safeProfessionalName = normalizeParticipantName(params.professionalName, 'Professional');
+    const cleanCustomerPhoto = sanitizeText(params.customerPhoto || '', 1000).trim();
+    const cleanProfessionalPhoto = sanitizeText(params.professionalPhoto || '', 1000).trim();
+    const cleanJobId = (params.jobId || '').trim();
+
+    const payload: Record<string, unknown> = {
       participantIds: [params.customerId, params.professionalId],
       customerId: params.customerId,
-      customerName: sanitizeText(params.customerName, 100),
-      customerPhoto: sanitizeText(params.customerPhoto || '', 1000),
+      customerName: safeCustomerName,
       professionalId: params.professionalId,
-      professionalName: sanitizeText(params.professionalName, 100),
-      professionalPhoto: sanitizeText(params.professionalPhoto || '', 1000),
-      jobId: params.jobId || '',
+      professionalName: safeProfessionalName,
       lastMessage: 'Conversation started',
       lastMessageAt: serverTimestamp(),
       unreadBy: {
@@ -58,6 +68,17 @@ export async function ensureConversation(params: {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+
+    if (cleanCustomerPhoto) {
+      payload.customerPhoto = cleanCustomerPhoto;
+    }
+    if (cleanProfessionalPhoto) {
+      payload.professionalPhoto = cleanProfessionalPhoto;
+    }
+    if (cleanJobId) {
+      payload.jobId = cleanJobId;
+    }
+
     await setDoc(ref, payload);
     const created = await getDoc(ref);
     return { id: created.id, ...(created.data() as Omit<Conversation, 'id'>) };
@@ -119,12 +140,17 @@ export async function sendChatMessage(params: {
   senderName: string;
   text?: string;
   imageUrl?: string;
+  offerAmount?: number;
 }): Promise<void> {
   const convId = params.conversation.id;
   const msgPath = `conversations/${convId}/messages`;
   try {
     const cleanText = sanitizeText(params.text || '', VALIDATION_LIMITS.chatMessageMax);
-    if (!cleanText && !params.imageUrl) return;
+    const isOffer = params.offerAmount !== undefined;
+    if (!cleanText && !params.imageUrl && !isOffer) return;
+    if (isOffer && (!Number.isFinite(params.offerAmount) || params.offerAmount! <= 0 || params.offerAmount! > 1000000)) {
+      throw new Error('Offer amount must be between €0.01 and €1,000,000.');
+    }
 
     const otherParticipant = params.conversation.participantIds.find(
       (id) => id !== params.senderId
@@ -133,14 +159,24 @@ export async function sendChatMessage(params: {
     await addDoc(collection(db, msgPath), {
       conversationId: convId,
       senderId: params.senderId,
-      senderName: sanitizeText(params.senderName, 100),
+      senderName: normalizeParticipantName(params.senderName, 'User'),
       text: cleanText,
       imageUrl: params.imageUrl || '',
+      ...(isOffer ? {
+        type: 'offer',
+        offerAmount: params.offerAmount,
+        offerCurrency: 'EUR',
+        offerStatus: 'pending',
+        offerCustomerName: params.conversation.customerName,
+        offerProfessionalName: params.conversation.professionalName,
+      } : {}),
       readBy: [params.senderId],
       createdAt: serverTimestamp(),
     });
 
-    const summary = cleanText ? cleanText.slice(0, 120) : 'Sent an image';
+    const summary = isOffer
+      ? `Price offer: €${params.offerAmount!.toFixed(2)}`
+      : cleanText ? cleanText.slice(0, 120) : 'Sent an image';
     const convUpdate: Record<string, unknown> = {
       lastMessage: summary,
       lastMessageAt: serverTimestamp(),
@@ -152,6 +188,34 @@ export async function sendChatMessage(params: {
     await updateDoc(doc(db, 'conversations', convId), convUpdate);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, msgPath);
+  }
+}
+
+export async function respondToDealOffer(params: {
+  conversation: Conversation;
+  messageId: string;
+  userId: string;
+  decision: 'accepted' | 'rejected';
+}): Promise<void> {
+  const { conversation, messageId, userId, decision } = params;
+  const otherParticipant = conversation.participantIds.find((id) => id !== userId);
+  const messagePath = `conversations/${conversation.id}/messages/${messageId}`;
+  try {
+    await updateDoc(doc(db, messagePath), {
+      offerStatus: decision,
+      respondedAt: serverTimestamp(),
+      readBy: arrayUnion(userId),
+    });
+    const summary = decision === 'accepted' ? 'Price offer accepted' : 'Price offer declined';
+    const update: Record<string, unknown> = {
+      lastMessage: summary,
+      lastMessageAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (otherParticipant) update[`unreadBy.${otherParticipant}`] = increment(1);
+    await updateDoc(doc(db, 'conversations', conversation.id), update);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, messagePath);
   }
 }
 

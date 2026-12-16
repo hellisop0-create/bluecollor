@@ -122,10 +122,30 @@ export const setAdminClaim = onCall(async (request) => {
   if (!targetUid) {
     throw new HttpsError('invalid-argument', 'targetUid is required.');
   }
-  await admin.auth().setCustomUserClaims(targetUid, { admin: true });
+  const targetUser = await admin.auth().getUser(targetUid);
+  await admin.auth().setCustomUserClaims(targetUid, {
+    ...(targetUser.customClaims || {}),
+    admin: true,
+  });
   await db.doc(`admins/${targetUid}`).set({
     grantedBy: request.auth.uid,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
   });
+  return { ok: true };
+});
+
+/** Ensures Firebase ID tokens carry the role Supabase expects for RLS. */
+export const ensureSupabaseStorageRole = onCall(async (request) => {
+  if (!request.auth?.uid) {
+    throw new HttpsError('unauthenticated', 'Sign in before accessing file storage.');
+  }
+  const user = await admin.auth().getUser(request.auth.uid);
+  const claims = user.customClaims || {};
+  if (claims.role !== 'authenticated') {
+    await admin.auth().setCustomUserClaims(user.uid, {
+      ...claims,
+      role: 'authenticated',
+    });
+  }
   return { ok: true };
 });

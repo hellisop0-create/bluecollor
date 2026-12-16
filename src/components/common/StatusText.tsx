@@ -8,8 +8,10 @@ import {
   Hammer,
 } from 'lucide-react';
 import { formatStatusLabel } from '../../utils/formatters';
+import { useLocale } from '../../context/LocaleContext';
 
 export function StatusText({ status }: { status: string }) {
+  const { t } = useLocale();
   const normalized = status.toLowerCase();
 
   let colorClass = 'text-[var(--bc-text-secondary)]';
@@ -37,16 +39,17 @@ export function StatusText({ status }: { status: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${colorClass}`}>
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{formatStatusLabel(status)}</span>
+      <span>{t(formatStatusLabel(status))}</span>
     </span>
   );
 }
 
 export function LevelText({ level }: { level: number }) {
+  const { t } = useLocale();
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4DA3FF] whitespace-nowrap shrink-0">
       <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span className="tabular-nums">Level {level}</span>
+      <span className="tabular-nums">{t('Level')} {level}</span>
     </span>
   );
 }

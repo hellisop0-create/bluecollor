@@ -4,14 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 
 export function usePostAuthRedirect(disabled = false) {
-  const { firebaseUser, userProfile, professionalProfile, effectiveRole, loadingProfile } = useAuth();
+  const { firebaseUser, userProfile, professionalProfile, effectiveRole, isAdmin, loadingProfile } = useAuth();
   const { consumePendingAuthIntent, openChatWithParticipant } = useMarketplace();
   const navigate = useNavigate();
   const location = useLocation();
   const handledRef = useRef(false);
 
   useEffect(() => {
-    if (disabled || !firebaseUser || loadingProfile || handledRef.current) return;
+    if (disabled || !firebaseUser || !firebaseUser.emailVerified || loadingProfile || (!userProfile && !isAdmin) || handledRef.current) return;
     handledRef.current = true;
 
     const intent = consumePendingAuthIntent();
@@ -80,6 +80,7 @@ export function usePostAuthRedirect(disabled = false) {
     userProfile,
     professionalProfile,
     effectiveRole,
+    isAdmin,
     consumePendingAuthIntent,
     openChatWithParticipant,
     navigate,

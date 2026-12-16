@@ -19,8 +19,10 @@ import { ResilientImage } from '../components/common/ResilientImage';
 import { LevelText, StatusText } from '../components/common/StatusText';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
 import { formatRelativeTime } from '../utils/formatters';
+import { useLocale } from '../context/LocaleContext';
 
 export function ProfessionalPublicProfilePage() {
+  const { t } = useLocale();
   const { profId } = useParams<{ profId: string }>();
   const { firebaseUser, userProfile, isAdmin } = useAuth();
   const { openChatWithParticipant, openLoginRequiredModal } = useMarketplace();
@@ -60,9 +62,9 @@ export function ProfessionalPublicProfilePage() {
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-12">
         <EmptyState
           icon={Award}
-          title="Professional profile unavailable"
+          title={t('Professional profile unavailable')}
           description="This profile is either pending admin verification or not publicly accessible."
-          actionLabel="Back to Explore"
+          actionLabel={t('Back to Explore')}
           onAction={() => navigate('/explore')}
         />
       </div>
@@ -81,7 +83,7 @@ export function ProfessionalPublicProfilePage() {
         className="inline-flex items-center gap-1.5 text-sm text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back to Explore</span>
+        <span>{t('Back to Explore')}</span>
       </Link>
 
       {/* Profile Header */}
@@ -103,8 +105,8 @@ export function ProfessionalPublicProfilePage() {
                 <StatusText status={pro.status} />
               </div>
               <p className="text-sm text-[var(--bc-text-secondary)]">
-                {pro.categoryName} · {pro.experienceYears} years experience ·{' '}
-                {LEVEL_NAMES[pro.level] || `Level ${pro.level}`}
+                {t(pro.categoryName)} · {pro.experienceYears} {t('years experience')} ·{' '}
+                  {t(LEVEL_NAMES[pro.level] || `Level ${pro.level}`)}
               </p>
               <div className="flex flex-wrap items-center gap-4 text-xs pt-1">
                 <LevelText level={pro.level} />
@@ -112,7 +114,7 @@ export function ProfessionalPublicProfilePage() {
                   <Star className="w-4 h-4 fill-[#F5B942] text-[#F5B942]" />
                   {calculatedRating > 0 ? calculatedRating.toFixed(1) : 'New'}
                   <span className="text-[var(--bc-text-secondary)] font-normal">
-                    ({Math.max(reviews.length, pro.reviewCount)} reviews)
+                    ({Math.max(reviews.length, pro.reviewCount)} {t('reviews')})
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1 text-[var(--bc-text-secondary)]">
@@ -153,7 +155,7 @@ export function ProfessionalPublicProfilePage() {
               className="bc-btn-primary inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>Message {pro.fullName.split(' ')[0]}</span>
+              <span>{t('Message')} {pro.fullName.split(' ')[0]}</span>
             </button>
             <button
               type="button"
@@ -166,7 +168,7 @@ export function ProfessionalPublicProfilePage() {
               }}
               className="bc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Request a Quote</span>
+              <span>{t('Request a Quote')}</span>
             </button>
           </div>
         </div>
@@ -174,23 +176,23 @@ export function ProfessionalPublicProfilePage() {
         {/* Key Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[var(--bc-border)] tabular-nums">
           <div>
-            <p className="text-xs text-[var(--bc-text-secondary)]">Completed Jobs</p>
+            <p className="text-xs text-[var(--bc-text-secondary)]">{t('Completed Jobs')}</p>
             <p className="text-xl font-bold text-[var(--bc-text-primary)] mt-0.5">
               {pro.completedJobs}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[var(--bc-text-secondary)]">Satisfied Clients</p>
+            <p className="text-xs text-[var(--bc-text-secondary)]">{t('Satisfied Clients')}</p>
             <p className="text-xl font-bold text-[var(--bc-text-primary)] mt-0.5">
               {pro.satisfiedClients}
             </p>
           </div>
           <div>
-            <p className="text-xs text-[var(--bc-text-secondary)]">Professional Tier</p>
+            <p className="text-xs text-[var(--bc-text-secondary)]">{t('Professional Tier')}</p>
             <p className="text-xl font-bold text-[#4DA3FF] mt-0.5">Level {pro.level}</p>
           </div>
           <div>
-            <p className="text-xs text-[var(--bc-text-secondary)]">Service Areas</p>
+            <p className="text-xs text-[var(--bc-text-secondary)]">{t('Service Areas')}</p>
             <p className="text-sm font-semibold text-[var(--bc-text-primary)] mt-1">
               {pro.serviceAreas?.join(', ') || pro.serviceArea}
             </p>
@@ -201,13 +203,13 @@ export function ProfessionalPublicProfilePage() {
       {/* Bio, Skills & Qualifications */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <section className="md:col-span-7 bc-surface rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">About</h2>
+          <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">{t('About')}</h2>
           <p className="text-sm text-[var(--bc-text-secondary)] leading-relaxed whitespace-pre-line">
             {pro.bio || `Verified ${pro.categoryName} specialist on Blue Collor.`}
           </p>
 
           <div className="pt-4 border-t border-[var(--bc-border)] space-y-2">
-            <h3 className="text-xs font-semibold text-[#8CC8FF]">Core Skills & Services</h3>
+            <h3 className="text-xs font-semibold text-[#8CC8FF]">{t('Core Skills & Services')}</h3>
             <p className="text-sm text-[var(--bc-text-primary)]">
               {pro.skills.length > 0 ? pro.skills.join(' · ') : pro.categoryName}
             </p>
@@ -227,7 +229,7 @@ export function ProfessionalPublicProfilePage() {
                 </li>
               ))
             ) : (
-              <li>Trade credentials verified during onboarding.</li>
+              <li>{t('Trade credentials verified during onboarding.')}</li>
             )}
           </ul>
           {pro.certificates.length > 0 && (
@@ -237,7 +239,7 @@ export function ProfessionalPublicProfilePage() {
               </p>
               <div className="flex items-center gap-2 text-xs text-[#00B96B]">
                 <FileCheck className="w-4 h-4" />
-                <span>Documents verified by Blue Collor Admin</span>
+                <span>{t('Documents verified by Blue Collor Admin')}</span>
               </div>
             </div>
           )}

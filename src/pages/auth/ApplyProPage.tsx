@@ -25,9 +25,11 @@ import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../../config/marketpla
 import { ApplicationReviewModal } from '../../components/modals/ApplicationReviewModal';
 import { CustomSelect } from '../../components/common/CustomSelect';
 import { requestBrowserLocation, resolveCityCoordinates } from '../../utils/geolocation';
-import { isValidEmail, isValidFrenchPostalCode } from '../../utils/validation';
+import { isValidEmail, isValidFrenchPhoneNumber, isValidFrenchPostalCode } from '../../utils/validation';
+import { useLocale } from '../../context/LocaleContext';
 
 export function ApplyProPage() {
+  const { t } = useLocale();
   const { firebaseUser, userProfile, professionalProfile, setPendingSignupRole, refreshProfile } =
     useAuth();
   const { categories } = useMarketplace();
@@ -138,6 +140,11 @@ export function ApplyProPage() {
       setError('Please enter your full name.');
       return;
     }
+
+    if (!isValidFrenchPhoneNumber(phone)) {
+      setError('Please enter a valid French phone number (for example, +33 6 12 34 56 78).');
+      return;
+    }
     if (!firebaseUser) {
       if (!isValidEmail(email)) {
         setError('Please enter a valid email address.');
@@ -185,6 +192,12 @@ export function ApplyProPage() {
           return;
         }
       }
+
+      if (!activeUser.emailVerified) {
+        setError('Please verify your email before submitting your worker application.');
+        return;
+      }
+      await activeUser.getIdToken(true);
 
       let photoUrl = userProfile?.photoUrl || activeUser.photoURL || '';
       if (photoFile) {
@@ -252,10 +265,10 @@ export function ApplyProPage() {
       <div className="bc-surface rounded-2xl p-5 sm:p-7 space-y-5">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-[var(--bc-text-primary)]">
-            Apply as a Professional
+            {t('Apply as a Professional')}
           </h1>
           <p className="text-xs text-[var(--bc-text-secondary)]">
-            Submit your trade details and credentials in France. All new profiles start at Level 0 and require admin verification before receiving jobs.
+            {t('Submit your trade details and credentials in France. All new profiles start at Level 0 and require admin verification before receiving jobs.')}
           </p>
         </div>
 
@@ -284,7 +297,7 @@ export function ApplyProPage() {
                 d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.23 0 3.05 2.8 1.02 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.97-5.22z"
               />
             </svg>
-            <span>Continue with Google</span>
+            <span>{t('Continue with Google')}</span>
           </button>
         )}
 
@@ -292,7 +305,7 @@ export function ApplyProPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Full Name
+                {t('Full Name')}
               </label>
               <div className="relative">
                 <UserIcon className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -309,7 +322,7 @@ export function ApplyProPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Phone Number
+                {t('Phone Number')}
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -329,7 +342,7 @@ export function ApplyProPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-3">
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                  Email
+                  {t('Email')}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -346,7 +359,7 @@ export function ApplyProPage() {
 
               <div>
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                  Password
+                  {t('Password')}
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -355,7 +368,7 @@ export function ApplyProPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min 6 chars"
+                    placeholder={t('Min 6 chars')}
                     className="bc-input bc-input-icon"
                   />
                 </div>
@@ -363,7 +376,7 @@ export function ApplyProPage() {
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                  Confirm Password
+                  {t('Confirm Password')}
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -429,7 +442,7 @@ export function ApplyProPage() {
           <div className="p-4 rounded-xl bg-[var(--bc-bg-secondary)] border border-[var(--bc-border)] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--bc-text-primary)]">
-                Base Location (France)
+                {t('Base Location (France)')}
               </span>
               <button
                 type="button"
@@ -438,17 +451,17 @@ export function ApplyProPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2684FF]/15 text-[#2684FF] text-xs font-medium hover:bg-[#2684FF]/25 cursor-pointer"
               >
                 <LocateFixed className="w-3.5 h-3.5" />
-                <span>{detectingLoc ? 'Detecting...' : 'Use my current location'}</span>
+                <span>{detectingLoc ? t('Detecting...') : t('Use my current location')}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                  Country
+                  {t('Country')}
                 </label>
                 <CustomSelect
-                  ariaLabel="Country"
+                  ariaLabel={t('Country')}
                   value={country}
                   onChange={setCountry}
                   options={countryOptions}
@@ -457,7 +470,7 @@ export function ApplyProPage() {
 
               <div>
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                  City
+                  {t('City')}
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -467,7 +480,7 @@ export function ApplyProPage() {
                     list="fr-cities-pro"
                     value={city}
                     onChange={(e) => handleSelectCityPreset(e.target.value)}
-                    placeholder="e.g., Paris, Lyon"
+                    placeholder={t('e.g., Paris, Lyon')}
                     className="bc-input bc-input-icon"
                   />
                   <datalist id="fr-cities-pro">
@@ -480,7 +493,7 @@ export function ApplyProPage() {
 
               <div>
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                  Postal Code (5 digits)
+                  {t('Postal Code (5 digits)')}
                 </label>
                 <input
                   type="text"
@@ -497,13 +510,13 @@ export function ApplyProPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                Service Areas (French cities / departments, comma-separated)
+                {t('Service Areas (French cities / departments, comma-separated)')}
               </label>
               <input
                 type="text"
                 value={serviceAreasText}
                 onChange={(e) => setServiceAreasText(e.target.value)}
-                placeholder="Paris, Boulogne-Billancourt, Hauts-de-Seine (92)"
+                placeholder={t('Paris, Boulogne-Billancourt, Hauts-de-Seine (92)')}
                 className="bc-input"
               />
             </div>
@@ -513,39 +526,39 @@ export function ApplyProPage() {
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Skills (comma-separated)
+              {t('Skills (comma-separated)')}
             </label>
             <input
               type="text"
               value={skillsText}
               onChange={(e) => setSkillsText(e.target.value)}
-              placeholder="Pipe repair, Leak detection, Boiler installation"
+              placeholder={t('Pipe repair, Leak detection, Boiler installation')}
               className="bc-input"
             />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Qualifications & Certifications (comma-separated)
+              {t('Qualifications & Certifications (comma-separated)')}
             </label>
             <input
               type="text"
               value={qualificationsText}
               onChange={(e) => setQualificationsText(e.target.value)}
-              placeholder="CAP Installateur Sanitaire, RGE Qualibat"
+              placeholder={t('CAP Installateur Sanitaire, RGE Qualibat')}
               className="bc-input"
             />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Short Bio
+              {t('Short Bio')}
             </label>
             <textarea
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Describe your trade background and work standards..."
+              placeholder={t('Describe your trade background and work standards...')}
               className="bc-input min-h-[92px]"
             />
           </div>
@@ -553,7 +566,7 @@ export function ApplyProPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Certificates & Qualifications (PDF or Image)
+                {t('Certificates & Qualifications (PDF or Image)')}
               </label>
               <label className="bc-upload-zone">
                 <Upload className="w-4 h-4 text-[#2684FF] shrink-0" />

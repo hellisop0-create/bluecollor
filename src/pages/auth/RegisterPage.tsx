@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { reload } from 'firebase/auth';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -17,32 +18,20 @@ import {
   registerWithEmail,
   signInWithGoogleAccount,
   ensureUserProfile,
+  signInWithEmail,
+  getUserProfile,
+  logoutUser,
 } from '../../services/auth/authService';
-import { isValidEmail } from '../../utils/validation';
+import { isValidEmail, isValidFrenchPhoneNumber } from '../../utils/validation';
 import { usePostAuthRedirect } from '../../hooks/usePostAuthRedirect';
+import { getProfessionalProfile } from '../../services/professionals/professionalService';
+import { useLocale } from '../../context/LocaleContext';
 
 type SignupRole = 'customer' | 'professional';
 
-// Automatically detect country using public IP
-async function detectUserCountry(): Promise<string> {
-  try {
-    const response = await fetch('https://ipapi.co/json/');
-
-    if (!response.ok) {
-      throw new Error('Country detection failed');
-    }
-
-    const data: { country_name?: string } = await response.json();
-
-    return data.country_name?.trim() || 'Unknown';
-  } catch (error) {
-    console.error('Country detection error:', error);
-    return 'Unknown';
-  }
-}
-
 export function RegisterPage() {
-  const { setPendingSignupRole, refreshProfile } = useAuth();
+  const { t } = useLocale();
+  const { setPendingSignupRole, refreshProfile, firebaseUser, userProfile, loadingProfile } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<SignupRole>('customer');
 
@@ -55,37 +44,118 @@ export function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [checkingDemoWorker, setCheckingDemoWorker] = useState(false);
+  const [checkingSignup, setCheckingSignup] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
+  const demoWorkerEmail = import.meta.env.VITE_DEMO_WORKER_EMAIL;
+  const demoWorkerPassword = import.meta.env.VITE_DEMO_WORKER_PASSWORD;
 
-  usePostAuthRedirect(false);
+  const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
+  usePostAuthRedirect(checkingDemoWorker || checkingSignup || verificationPending || needsProfileCompletion);
 
+  const handleDemoWorkerSignup = async () => {
+    setError('');
+    setNotice('');
+    if (!demoWorkerEmail || !demoWorkerPassword) {
+      setError('Demo worker account is not configured. Add its email and password to your .env file.');
+      return;
+    }
+    setLoading(true);
+    setCheckingDemoWorker(true);
+    try {
+      const user = await signInWithEmail(demoWorkerEmail, demoWorkerPassword);
+      const profile = await getUserProfile(user.uid);
+      const professional = profile?.role === 'professional'
+        ? await getProfessionalProfile(user.uid)
+        : null;
+
+      if (profile?.role !== 'professional') {
+        await logoutUser();
+        await refreshProfile();
+        setError('These demo credentials belong to a client account. Configure credentials for a professional account instead.');
+        return;
+      }
+      if (professional?.status !== 'approved') {
+        await logoutUser();
+        await refreshProfile();
+        setError('This account is a worker, but its professional profile is not approved yet.');
+        return;
+      }
+      await refreshProfile();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo worker sign-up failed.');
+    } finally {
+      setCheckingDemoWorker(false);
+      setLoading(false);
+    }
+  };
+  const handleVerifiedEmailContinue = async () => {
+    setError('');
+    if (!firebaseUser) {
+      setError('Please sign in again after verifying your email.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await reload(firebaseUser);
+      if (!firebaseUser.emailVerified) {
+        setError('Email is not verified yet. Open the verification link from your inbox, then try again.');
+        return;
+      }
+      await firebaseUser.getIdToken(true);
+      setPendingSignupRole(selectedRole);
+      await refreshProfile();
+      const savedProfile = await getUserProfile(firebaseUser.uid);
+      if (!savedProfile) {
+        setError('Email verified, but the account profile could not be saved. Please try again; if this keeps happening, the Firebase project owner needs to check Firestore access.');
+        return;
+      }
+      if (savedProfile.role !== selectedRole) {
+        const existingRole = savedProfile.role === 'professional' ? 'Worker' : 'Client';
+        const requestedRole = selectedRole === 'professional' ? 'Worker' : 'Client';
+        setError(`This email already has a ${existingRole} profile. Signup cannot change it to ${requestedRole}; use a new email or ask an admin to change the existing account.`);
+        return;
+      }
+      setVerificationPending(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to check email verification.');
+    } finally {
+      setLoading(false);
+    }
+  };
   // Google Signup
   const handleGoogleSignUp = async () => {
     setError('');
     setNotice('');
     setLoading(true);
+    setCheckingSignup(true);
 
     try {
-      const detectedCountry = await detectUserCountry();
-
       setPendingSignupRole(selectedRole);
-
       const user = await signInWithGoogleAccount();
-
-      await ensureUserProfile(user, {
+      const profile = await ensureUserProfile(user, {
         role: selectedRole,
-        country: detectedCountry,
+        country: 'France',
       });
+
+      if (profile.role !== selectedRole) {
+        await logoutUser();
+        await refreshProfile();
+        const existingRole = profile.role === 'professional' ? 'Worker' : 'Client';
+        const requestedRole = selectedRole === 'professional' ? 'Worker' : 'Client';
+        setError(`This Google account already has a ${existingRole} profile. Signup as ${requestedRole} requires a different account or an admin role change.`);
+        return;
+      }
 
       await refreshProfile();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Google sign-up failed.'
-      );
+      setError(err instanceof Error ? err.message : 'Google sign-up failed.');
     } finally {
+      setCheckingSignup(false);
       setLoading(false);
     }
   };
-
   // Email Signup
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +173,11 @@ export function RegisterPage() {
       return;
     }
 
+    if (phone.trim() && !isValidFrenchPhoneNumber(phone)) {
+      setError('Please enter a valid French phone number (for example, +33 6 12 34 56 78).');
+      return;
+    }
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
@@ -116,8 +191,6 @@ export function RegisterPage() {
     setLoading(true);
 
     try {
-      const detectedCountry = await detectUserCountry();
-
       setPendingSignupRole(selectedRole);
 
       const user = await registerWithEmail({
@@ -125,11 +198,12 @@ export function RegisterPage() {
         password,
         fullName,
         phone,
-        country: detectedCountry,
+        country: 'France',
         role: selectedRole,
       });
 
       if (!user.emailVerified) {
+        setVerificationPending(true);
         setNotice(
           'Account created! Please verify your email address using the link sent to your inbox.'
         );
@@ -164,7 +238,7 @@ export function RegisterPage() {
         {/* Account Type Selection */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-[var(--bc-text-secondary)]">
-            I want to join as a
+            {t('I want to join as a')}
           </label>
 
           <div className="grid grid-cols-2 gap-3">
@@ -194,11 +268,11 @@ export function RegisterPage() {
               />
 
               <p className="font-bold text-sm text-[var(--bc-text-primary)]">
-                Client
+                {t('Client')}
               </p>
 
               <p className="text-[11px] leading-relaxed text-[var(--bc-text-secondary)] mt-1">
-                I want to hire professionals.
+                {t('I want to hire professionals.')}
               </p>
             </button>
 
@@ -227,17 +301,25 @@ export function RegisterPage() {
               />
 
               <p className="font-bold text-sm text-[var(--bc-text-primary)]">
-                Worker
+                {t('Worker')}
               </p>
 
               <p className="text-[11px] leading-relaxed text-[var(--bc-text-secondary)] mt-1">
-                I want to find jobs.
+                {t('I want to find jobs.')}
               </p>
             </button>
 
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={handleDemoWorkerSignup}
+          disabled={loading}
+          className="bc-btn-secondary w-full flex items-center justify-center px-4 py-3 min-h-[44px] rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
+        >
+          {loading ? t('Please wait...') : t('Demo Worker Signup')}
+        </button>
         {/* Google Signup */}
         <button
           type="button"
@@ -264,7 +346,7 @@ export function RegisterPage() {
             />
           </svg>
 
-          <span>Continue with Google</span>
+          <span>{t('Continue with Google')}</span>
         </button>
 
         {/* Divider */}
@@ -272,7 +354,7 @@ export function RegisterPage() {
           <div className="flex-1 border-t border-[var(--bc-border)]" />
 
           <span className="px-3 text-xs text-[var(--bc-text-secondary)]">
-            or with email
+            {t('or with email')}
           </span>
 
           <div className="flex-1 border-t border-[var(--bc-border)]" />
@@ -284,7 +366,7 @@ export function RegisterPage() {
           {/* Full Name */}
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Full Name
+              {t('Full Name')}
             </label>
 
             <div className="relative">
@@ -295,7 +377,7 @@ export function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Your full name"
+                placeholder={t('Your full name')}
                 className="bc-input bc-input-icon"
               />
             </div>
@@ -304,7 +386,7 @@ export function RegisterPage() {
           {/* Email */}
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Email
+              {t('Email')}
             </label>
 
             <div className="relative">
@@ -324,7 +406,7 @@ export function RegisterPage() {
           {/* Phone */}
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Phone Number
+              {t('Phone Number')}
             </label>
 
             <div className="relative">
@@ -334,7 +416,7 @@ export function RegisterPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+92 300 1234567"
+                placeholder="+33 6 12 34 56 78"
                 className="bc-input bc-input-icon"
               />
             </div>
@@ -345,7 +427,7 @@ export function RegisterPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Password
+                {t('Password')}
               </label>
 
               <div className="relative">
@@ -356,7 +438,7 @@ export function RegisterPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min 6 characters"
+                  placeholder={t('Min 6 characters')}
                   className="bc-input bc-input-icon"
                 />
               </div>
@@ -364,7 +446,7 @@ export function RegisterPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Confirm Password
+                {t('Confirm Password')}
               </label>
 
               <div className="relative">
@@ -375,7 +457,7 @@ export function RegisterPage() {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
+                  placeholder={t('Repeat password')}
                   className="bc-input bc-input-icon"
                 />
               </div>
@@ -387,7 +469,7 @@ export function RegisterPage() {
           {error && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/30 text-xs text-[#EF5350]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{t(error)}</span>
             </div>
           )}
 
@@ -395,10 +477,20 @@ export function RegisterPage() {
           {notice && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#00B96B]/10 border border-[#00B96B]/30 text-xs text-[#00B96B]">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{notice}</span>
+              <span>{t(notice)}</span>
             </div>
           )}
 
+          {(verificationPending || needsProfileCompletion) && (
+            <button
+              type="button"
+              onClick={handleVerifiedEmailContinue}
+              disabled={loading}
+              className="bc-btn-secondary w-full px-4 py-3 min-h-[44px] rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {loading ? t('Checking email...') : (verificationPending ? t("I've verified my email") : t('Finish account setup'))}
+            </button>
+          )}
           {/* Submit */}
           <button
             type="submit"
@@ -406,7 +498,7 @@ export function RegisterPage() {
             className="bc-btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl disabled:opacity-50 text-sm font-semibold cursor-pointer"
           >
             <span>
-              {loading ? 'Creating account...' : 'Create Account'}
+              {loading ? t('Creating account...') : t('Create Account')}
             </span>
 
             <ArrowRight className="w-4 h-4" />
@@ -417,12 +509,12 @@ export function RegisterPage() {
         {/* Footer */}
         <div className="pt-3 border-t border-[var(--bc-border)] text-center">
           <p className="text-xs text-[var(--bc-text-secondary)]">
-            Already have an account?{' '}
+            {t('Already have an account?')}{' '}
             <Link
               to="/login"
               className="text-[#2684FF] hover:underline font-medium"
             >
-              Log In
+              {t('Log In')}
             </Link>
           </p>
         </div>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { resolveStorageFileUrl } from '../../services/firebase/storage';
 import { Wrench } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -15,6 +16,19 @@ export function ResilientImage({
   fallbackLabel,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
+  const [resolvedSrc, setResolvedSrc] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    setResolvedSrc('');
+    if (src) {
+      void resolveStorageFileUrl(src)
+        .then((url) => { if (active) setResolvedSrc(url); })
+        .catch(() => { if (active) setFailed(true); });
+    }
+    return () => { active = false; };
+  }, [src]);
 
   if (!src || failed) {
     return (
@@ -33,9 +47,13 @@ export function ResilientImage({
     );
   }
 
+  if (!resolvedSrc) {
+    return <div className={`bg-[var(--bc-border)]/30 animate-pulse ${className}`} role="img" aria-label={alt} />;
+  }
+
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"

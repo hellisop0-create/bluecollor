@@ -173,6 +173,13 @@ export interface ChatMessage {
   senderName: string;
   text?: string;
   imageUrl?: string;
+  type?: 'text' | 'offer';
+  offerAmount?: number;
+  offerCurrency?: 'EUR';
+  offerStatus?: 'pending' | 'accepted' | 'rejected';
+  offerCustomerName?: string;
+  offerProfessionalName?: string;
+  respondedAt?: FirestoreTimestampLike | Date | null;
   readBy: string[];
   createdAt?: FirestoreTimestampLike | Date | null;
 }

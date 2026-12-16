@@ -18,8 +18,10 @@ import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../../config/marketpla
 import { CustomSelect } from '../../components/common/CustomSelect';
 import { requestBrowserLocation, resolveCityCoordinates } from '../../utils/geolocation';
 import { isValidFrenchPostalCode, VALIDATION_LIMITS } from '../../utils/validation';
+import { useLocale } from '../../context/LocaleContext';
 
 export function PostJobPage() {
+  const { t } = useLocale();
   const { firebaseUser, userProfile } = useAuth();
   const { categories, settings } = useMarketplace();
   const navigate = useNavigate();
@@ -30,7 +32,7 @@ export function PostJobPage() {
   const [categoryId, setCategoryId] = useState(activeCategories[0]?.id || 'plumbing');
   const [description, setDescription] = useState('');
   const [requirements, setRequirements] = useState('');
-  const [country, setCountry] = useState(userProfile?.country || 'France');
+  const [country, setCountry] = useState('France');
   const [city, setCity] = useState(userProfile?.location || '');
   const [postcode, setPostcode] = useState(userProfile?.postcode || '');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -199,16 +201,16 @@ export function PostJobPage() {
         className="inline-flex items-center gap-1.5 min-h-[36px] text-sm text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Back</span>
+        <span>{t('Back')}</span>
       </button>
 
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold text-[var(--bc-text-primary)]">
-          Post a Home Service Job
+          {t('Post a Home Service Job')}
         </h1>
         <p className="text-sm text-[var(--bc-text-secondary)]">
-          Receive quotes in € from approved professionals within {settings.defaultMatchingRadiusKm}–
-          {settings.maxMatchingRadiusKm} km. Your street address stays hidden until you accept a quote.
+          {t('Receive quotes in')} € {t('from approved professionals within')} {settings.defaultMatchingRadiusKm}–
+          {settings.maxMatchingRadiusKm} {t('km. Your street address stays hidden until you accept a quote.')}
         </p>
       </div>
 
@@ -219,7 +221,7 @@ export function PostJobPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Job Title
+              {t('Job Title')}
             </label>
             <input
               type="text"
@@ -227,14 +229,14 @@ export function PostJobPage() {
               maxLength={VALIDATION_LIMITS.jobTitleMax}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Replace leaking kitchen sink mixer and shutoff valve"
+              placeholder={t('e.g., Replace leaking kitchen sink mixer and shutoff valve')}
               className="bc-input"
             />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Service Category
+              {t('Service Category')}
             </label>
             <CustomSelect
               ariaLabel="Service Category"
@@ -246,7 +248,7 @@ export function PostJobPage() {
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Preferred Service Date
+              {t('Preferred Service Date')}
             </label>
             <input
               type="date"
@@ -259,7 +261,7 @@ export function PostJobPage() {
 
         <div>
           <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-            Detailed Description
+            {t('Detailed Description')}
           </label>
           <textarea
             rows={4}
@@ -267,7 +269,7 @@ export function PostJobPage() {
             maxLength={VALIDATION_LIMITS.jobDescriptionMax}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe the issue, measurements, fixtures involved, and current condition..."
+            placeholder={t('Describe the issue, measurements, fixtures involved, and current condition...')}
             className="bc-input min-h-[112px]"
           />
         </div>
@@ -276,7 +278,7 @@ export function PostJobPage() {
         <div className="p-4 rounded-xl bg-[var(--bc-bg-secondary)] border border-[var(--bc-border)] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-[var(--bc-text-primary)]">
-              Service Location (France)
+              {t('Service Location (France)')}
             </span>
             <button
               type="button"
@@ -285,17 +287,17 @@ export function PostJobPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2684FF]/15 text-[#2684FF] text-xs font-medium hover:bg-[#2684FF]/25 cursor-pointer"
             >
               <LocateFixed className="w-3.5 h-3.5" />
-              <span>{detectingLoc ? 'Detecting...' : 'Use my current location'}</span>
+              <span>{detectingLoc ? t('Detecting...') : t('Use my current location')}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                Country
+                {t('Country')}
               </label>
               <CustomSelect
-                ariaLabel="Country"
+                ariaLabel={t('Country')}
                 value={country}
                 onChange={setCountry}
                 options={countryOptions}
@@ -304,7 +306,7 @@ export function PostJobPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                City
+                {t('City')}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -314,7 +316,7 @@ export function PostJobPage() {
                   list="postjob-fr-cities"
                   value={city}
                   onChange={(e) => handleCityInput(e.target.value)}
-                  placeholder="Paris, Lyon..."
+                  placeholder={t('Paris, Lyon...')}
                   className="bc-input bc-input-icon"
                 />
                 <datalist id="postjob-fr-cities">
@@ -327,7 +329,7 @@ export function PostJobPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                Postal Code
+                {t('Postal Code')}
               </label>
               <input
                 type="text"
@@ -343,10 +345,10 @@ export function PostJobPage() {
 
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
-                Radius (km)
+                {t('Radius (km)')}
               </label>
               <CustomSelect
-                ariaLabel="Radius (km)"
+                ariaLabel={t('Radius (km)')}
                 value={String(matchingRadiusKm)}
                 onChange={(val) => setMatchingRadiusKm(Number(val))}
                 options={radiusOptions}
@@ -361,7 +363,7 @@ export function PostJobPage() {
           <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
             <span className="inline-flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-[#00B96B]" />
-              Exact Street Address (Private until booking)
+              {t('Exact Street Address (Private until booking)')}
             </span>
           </label>
           <input
@@ -377,28 +379,28 @@ export function PostJobPage() {
 
         <div>
           <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-            Additional Requirements (Optional)
+            {t('Additional Requirements (Optional)')}
           </label>
           <input
             type="text"
             maxLength={VALIDATION_LIMITS.requirementsMax}
             value={requirements}
             onChange={(e) => setRequirements(e.target.value)}
-            placeholder="e.g., Bring replacement supply line, digicode available after booking"
+            placeholder={t('e.g., Bring replacement supply line, digicode available after booking')}
             className="bc-input"
           />
         </div>
 
         <div className="space-y-3">
           <label className="block text-xs font-medium text-[var(--bc-text-secondary)]">
-            Job Photos (Up to 6 images)
+            {t('Job Photos (Up to 6 images)')}
           </label>
           <label className="bc-upload-zone">
             <Upload className="w-4 h-4 text-[#2684FF] shrink-0" />
             <span>
               {photos && photos.length > 0
                 ? `${photos.length} photo(s) selected`
-                : 'Click to upload photos of the work area...'}
+                : t('Click to upload photos of the work area...')}
             </span>
             <input
               type="file"
@@ -436,14 +438,14 @@ export function PostJobPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[var(--bc-border)]">
           <span className="inline-flex items-center gap-1.5 text-xs text-[var(--bc-text-secondary)]">
             <CheckCircle2 className="w-4 h-4 text-[#00B96B]" />
-            Only approved pros can submit quotes
+            {t('Only approved pros can submit quotes')}
           </span>
           <button
             type="submit"
             disabled={submitting}
             className="bc-btn-primary px-6 py-2.5 min-h-[44px] rounded-xl disabled:opacity-50 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {submitting ? 'Publishing...' : 'Publish Job Request'}
+            {submitting ? t('Publishing...') : t('Publish Job Request')}
           </button>
         </div>
       </form>

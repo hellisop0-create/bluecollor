@@ -35,12 +35,14 @@ import { CustomSelect } from '../../components/common/CustomSelect';
 import { formatCurrency, formatRelativeTime } from '../../utils/formatters';
 import { resolveCityCoordinates } from '../../utils/geolocation';
 import { isValidFrenchPostalCode } from '../../utils/validation';
+import { useLocale } from '../../context/LocaleContext';
 
 export function ProfessionalDashboardPage({
   defaultSection = 'overview',
 }: {
   defaultSection?: 'overview' | 'jobs' | 'bookings';
 }) {
+  const { t } = useLocale();
   const { firebaseUser, userProfile, professionalProfile, refreshProfile } = useAuth();
   const { categories, settings, openChatWithParticipant } = useMarketplace();
 
@@ -261,7 +263,7 @@ export function ProfessionalDashboardPage({
     return (
       <div className="max-w-[820px] mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-[#8CC8FF]">Blue Collor Verification</p>
+          <p className="text-xs font-semibold text-[#8CC8FF]">{t('Blue Collor Verification')}</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--bc-text-primary)]">
             {professionalProfile?.status === 'rejected'
               ? 'Update & Resubmit Application'
@@ -312,7 +314,7 @@ export function ProfessionalDashboardPage({
                 list="pro-dash-cities-1"
                 value={serviceArea}
                 onChange={(e) => setServiceArea(e.target.value)}
-                placeholder="e.g., Paris, Lyon"
+                placeholder={t('e.g., Paris, Lyon')}
                 className="bc-input"
               />
               <datalist id="pro-dash-cities-1">
@@ -602,19 +604,19 @@ export function ProfessionalDashboardPage({
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 tabular-nums">
             <div className="bc-surface rounded-2xl p-4 space-y-1">
-              <p className="text-xs text-[var(--bc-text-secondary)]">Completed Jobs</p>
+              <p className="text-xs text-[var(--bc-text-secondary)]">{t('Completed Jobs')}</p>
               <p className="text-2xl font-bold text-[var(--bc-text-primary)]">
                 {professionalProfile.completedJobs}
               </p>
             </div>
             <div className="bc-surface rounded-2xl p-4 space-y-1">
-              <p className="text-xs text-[var(--bc-text-secondary)]">Satisfied Clients</p>
+              <p className="text-xs text-[var(--bc-text-secondary)]">{t('Satisfied Clients')}</p>
               <p className="text-2xl font-bold text-[#4DA3FF]">
                 {professionalProfile.satisfiedClients}
               </p>
             </div>
             <div className="bc-surface rounded-2xl p-4 space-y-1">
-              <p className="text-xs text-[var(--bc-text-secondary)]">Average Rating</p>
+              <p className="text-xs text-[var(--bc-text-secondary)]">{t('Average Rating')}</p>
               <p className="text-2xl font-bold text-[var(--bc-text-primary)] flex items-center gap-1.5">
                 <Star className="w-5 h-5 fill-[#F5B942] text-[#F5B942]" />
                 {professionalProfile.averageRating > 0
@@ -623,13 +625,13 @@ export function ProfessionalDashboardPage({
               </p>
             </div>
             <div className="bc-surface rounded-2xl p-4 space-y-1">
-              <p className="text-xs text-[var(--bc-text-secondary)]">Active Bookings</p>
+              <p className="text-xs text-[var(--bc-text-secondary)]">{t('Active Bookings')}</p>
               <p className="text-2xl font-bold text-[var(--bc-text-primary)]">
                 {myBookings.filter((b) => ['pending', 'confirmed', 'in_progress'].includes(b.status)).length}
               </p>
             </div>
             <div className="bc-surface rounded-2xl p-4 space-y-1 col-span-2 lg:col-span-1">
-              <p className="text-xs text-[var(--bc-text-secondary)]">Completed Volume</p>
+              <p className="text-xs text-[var(--bc-text-secondary)]">{t('Completed Volume')}</p>
               <p className="text-2xl font-bold text-[#00B96B] font-mono-tabular">
                 {formatCurrency(completedEarnings)}
               </p>
@@ -642,7 +644,7 @@ export function ProfessionalDashboardPage({
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#2684FF]">
                   <Award className="w-4 h-4" />
-                  <span>Five-Tier Professional Progression</span>
+                  <span>{t('Five-Tier Professional Progression')}</span>
                 </div>
                 <p className="text-sm text-[var(--bc-text-primary)] tabular-nums">
                   Current Tier: <strong>Level {professionalProfile.level}</strong>{' '}
@@ -682,7 +684,7 @@ export function ProfessionalDashboardPage({
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--bc-text-secondary)] tabular-nums">
-                <span>Level 0 · Start</span>
+                <span>{t('Level 0 · Start')}</span>
                 <span>Level 1 · {thresholds.level1} clients</span>
                 <span>Level 2 · {thresholds.level2} clients</span>
                 <span>Level 3 · {thresholds.level3} clients</span>
@@ -736,7 +738,7 @@ export function ProfessionalDashboardPage({
               {matchedJobs.length === 0 ? (
                 <EmptyState
                   icon={Briefcase}
-                  title="No nearby matching jobs right now"
+                  title={t('No nearby matching jobs right now')}
                   description={`We filter open ${professionalProfile.categoryName} requests within ${settings.maxMatchingRadiusKm} km of ${professionalProfile.serviceArea}.`}
                 />
               ) : (

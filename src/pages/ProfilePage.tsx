@@ -22,9 +22,11 @@ import { ResilientImage } from '../components/common/ResilientImage';
 import { CustomSelect } from '../components/common/CustomSelect';
 import { formatRelativeTime } from '../utils/formatters';
 import { requestBrowserLocation } from '../utils/geolocation';
-import { isValidFrenchPostalCode } from '../utils/validation';
+import { isValidFrenchPhoneNumber, isValidFrenchPostalCode } from '../utils/validation';
+import { useLocale } from '../context/LocaleContext';
 
 export function ProfilePage() {
+  const { t } = useLocale();
   const { firebaseUser, userProfile, effectiveRole, refreshProfile, signOut } = useAuth();
   const { notifications, unreadNotificationsCount, markNotifRead } = useMarketplace();
   const { theme, toggleTheme } = useTheme();
@@ -34,7 +36,7 @@ export function ProfilePage() {
     userProfile?.fullName || firebaseUser?.displayName || ''
   );
   const [phone, setPhone] = useState(userProfile?.phone || '');
-  const [country, setCountry] = useState(userProfile?.country || 'France');
+  const [country, setCountry] = useState('France');
   const [location, setLocation] = useState(userProfile?.location || '');
   const [postcode, setPostcode] = useState(userProfile?.postcode || '');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -80,6 +82,11 @@ export function ProfilePage() {
 
     if (postcode.trim() && !isValidFrenchPostalCode(postcode)) {
       setError('French postal code must be 5 digits (e.g., 75001).');
+      return;
+    }
+
+    if (phone.trim() && !isValidFrenchPhoneNumber(phone)) {
+      setError('Please enter a valid French phone number (for example, +33 6 12 34 56 78).');
       return;
     }
 
@@ -176,16 +183,16 @@ export function ProfilePage() {
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-[#2684FF]" />
             <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">
-              Notifications
+              {t('Notifications')}
             </h2>
           </div>
           <span className="text-xs text-[var(--bc-text-secondary)] tabular-nums">
-            {unreadNotificationsCount} unread
+            {unreadNotificationsCount} {t('unread')}
           </span>
         </div>
 
         {notifications.length === 0 ? (
-          <p className="text-xs text-[var(--bc-text-secondary)]">No notifications yet.</p>
+          <p className="text-xs text-[var(--bc-text-secondary)]">{t('No notifications yet.')}</p>
         ) : (
           <div className="divide-y divide-[var(--bc-border)] max-h-64 overflow-y-auto">
             {notifications.slice(0, 6).map((n) => (
@@ -219,7 +226,7 @@ export function ProfilePage() {
 
       <form onSubmit={handleSave} className="bc-surface rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">Account Settings</h2>
+          <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">{t('Account Settings')}</h2>
           <button
             type="button"
             onClick={handleUseCurrentLocation}
@@ -227,14 +234,14 @@ export function ProfilePage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2684FF]/15 text-[#2684FF] text-xs font-medium hover:bg-[#2684FF]/25 cursor-pointer"
           >
             <LocateFixed className="w-3.5 h-3.5" />
-            <span>{detectingLoc ? 'Detecting...' : 'Use my location'}</span>
+            <span>{detectingLoc ? t('Detecting...') : t('Use my location')}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Full Name
+              {t('Full Name')}
             </label>
             <input
               type="text"
@@ -246,7 +253,7 @@ export function ProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Phone Number
+              {t('Phone Number')}
             </label>
             <input
               type="tel"
@@ -258,10 +265,10 @@ export function ProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Country
+              {t('Country')}
             </label>
             <CustomSelect
-              ariaLabel="Country"
+              ariaLabel={t('Country')}
               value={country}
               onChange={setCountry}
               options={countryOptions}
@@ -269,14 +276,14 @@ export function ProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              City (France)
+              {t('City (France)')}
             </label>
             <input
               type="text"
               list="profile-fr-cities"
               value={location}
               onChange={(e) => handleCityInput(e.target.value)}
-              placeholder="e.g., Paris, Lyon, Marseille"
+              placeholder={t('e.g., Paris, Lyon, Marseille')}
               className="bc-input"
             />
             <datalist id="profile-fr-cities">
@@ -287,7 +294,7 @@ export function ProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Postal Code (5 digits)
+              {t('Postal Code (5 digits)')}
             </label>
             <input
               type="text"
@@ -301,11 +308,11 @@ export function ProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Update Avatar
+              {t('Update Avatar')}
             </label>
             <label className="bc-upload-zone">
               <Upload className="w-4 h-4 text-[#2684FF] shrink-0" />
-              <span className="truncate">{photoFile ? photoFile.name : 'Choose image...'}</span>
+              <span className="truncate">{photoFile ? photoFile.name : t('Choose image...')}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -316,11 +323,11 @@ export function ProfilePage() {
           </div>
         </div>
 
-        {error && <p className="text-xs text-[#EF5350]">{error}</p>}
+        {error && <p className="text-xs text-[#EF5350]">{t(error)}</p>}
         {notice && (
           <p className="inline-flex items-center gap-1.5 text-xs text-[#00B96B]">
             <CheckCircle2 className="w-4 h-4" />
-            <span>{notice}</span>
+            <span>{t(notice)}</span>
           </p>
         )}
 
@@ -330,14 +337,14 @@ export function ProfilePage() {
             disabled={saving}
             className="bc-btn-primary px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold cursor-pointer"
           >
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? t('Saving...') : t('Save Changes')}
           </button>
         </div>
       </form>
 
       <section className="bc-surface rounded-2xl p-4 sm:p-5 space-y-3.5">
         <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">
-          Preferences & Account
+          {t('Preferences & Account')}
         </h2>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
@@ -350,7 +357,7 @@ export function ProfilePage() {
             ) : (
               <Moon className="w-4 h-4 text-[#2684FF]" />
             )}
-            <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
+            <span>{t(theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}</span>
           </button>
 
           <button
@@ -359,7 +366,7 @@ export function ProfilePage() {
             className="bc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-medium cursor-pointer"
           >
             <Bell className="w-4 h-4 text-[#2684FF]" />
-            <span>Push Alerts</span>
+            <span>{t('Push Alerts')}</span>
           </button>
 
           <button
@@ -368,14 +375,14 @@ export function ProfilePage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/30 text-[#EF5350] text-xs font-semibold cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>{t('Sign Out')}</span>
           </button>
         </div>
         {pushStatus && <p className="text-xs text-[var(--bc-text-secondary)]">{pushStatus}</p>}
         {effectiveRole === 'customer' && (
           <p className="text-xs text-[var(--bc-text-secondary)] pt-1">
             <Link to="/apply-pro" className="text-[#2684FF] hover:underline">
-              Want to work with us? Apply as a Professional
+              {t('Want to work with us? Apply as a Professional')}
             </Link>
           </p>
         )}

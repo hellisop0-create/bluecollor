@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Calendar } from 'lucide-react';
 import { Quote } from '../../types/marketplace';
 import { formatCurrency } from '../../utils/formatters';
+import { useLocale } from '../../context/LocaleContext';
 
 interface ConfirmBookingModalProps {
   quote: Quote | null;
@@ -10,6 +11,7 @@ interface ConfirmBookingModalProps {
 }
 
 export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookingModalProps) {
+  const { t } = useLocale();
   const [appointmentDate, setAppointmentDate] = useState(() => {
     const tomorrow = new Date(Date.now() + 86400000);
     return tomorrow.toISOString().slice(0, 16);
@@ -48,7 +50,7 @@ export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookin
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="confirm-booking-title" className="text-xl font-bold text-[var(--bc-text-primary)]">
-              Confirm Booking
+              {t('Confirm Booking')}
             </h2>
             <p className="text-sm text-[#8CC8FF] mt-1 font-medium tabular-nums">
               {quote.professionalName} · {formatCurrency(quote.price)}
@@ -57,7 +59,7 @@ export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookin
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="p-2.5 min-w-[40px] min-h-[40px] rounded-xl text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] hover:bg-[var(--bc-bg-elevated)] cursor-pointer flex items-center justify-center"
           >
             <X className="w-4 h-4" />
@@ -66,16 +68,15 @@ export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookin
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="p-3.5 rounded-xl bg-[var(--bc-bg-secondary)] border border-[var(--bc-border)] text-xs text-[var(--bc-text-secondary)] leading-relaxed">
-            Accepting this quote shares your service address securely with {quote.professionalName}{' '}
-            and creates an active booking. Payment is settled upon completion once a payment
-            provider is configured.
+            {t('Accepting this quote shares your service address securely with')} {quote.professionalName}{' '}
+            {t('and creates an active booking. Payment is settled upon completion once a payment provider is configured.')}
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#4DA3FF]" />
-                Appointment Date & Time
+                {t('Appointment Date & Time')}
               </span>
             </label>
             <input
@@ -87,7 +88,7 @@ export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookin
             />
           </div>
 
-          {error && <p className="text-xs text-[#EF5350]">{error}</p>}
+          {error && <p className="text-xs text-[#EF5350]">{t(error)}</p>}
 
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
@@ -95,14 +96,14 @@ export function ConfirmBookingModal({ quote, onClose, onConfirm }: ConfirmBookin
               onClick={onClose}
               className="bc-btn-secondary px-4 py-2 min-h-[42px] rounded-xl text-sm font-medium cursor-pointer"
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="bc-btn-primary px-5 py-2 min-h-[42px] rounded-xl disabled:opacity-50 text-sm font-semibold cursor-pointer"
             >
-              {submitting ? 'Confirming...' : 'Accept & Book'}
+              {submitting ? t('Confirming...') : t('Accept & Book')}
             </button>
           </div>
         </form>

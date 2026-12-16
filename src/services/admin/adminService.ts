@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  collectionGroup,
   doc,
   getDoc,
   getDocs,
@@ -18,6 +19,7 @@ import {
   AccountStatus,
   AdminLog,
   Booking,
+  ChatMessage,
   JobRequest,
   LevelUpgradeRequest,
   PlatformSettings,
@@ -30,6 +32,7 @@ import {
 } from '../../types/marketplace';
 import { DEFAULT_PLATFORM_SETTINGS, DEFAULT_SERVICE_CATEGORIES } from '../../config/marketplace';
 import { createNotification } from '../notifications/notificationService';
+import { resolveStorageFileUrl } from '../firebase/storage';
 import { sanitizeText } from '../../utils/validation';
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -96,7 +99,16 @@ export async function adminListProfessionals(): Promise<ProfessionalProfile[]> {
   const path = 'professionals';
   try {
     const snap = await getDocs(query(collection(db, path), orderBy('createdAt', 'desc'), limit(100)));
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProfessionalProfile, 'id'>) }));
+    return Promise.all(snap.docs.map(async (d) => {
+      const profile = d.data() as Omit<ProfessionalProfile, 'id'>;
+      const certificates = await Promise.all(
+        (profile.certificates || []).map((url) => resolveStorageFileUrl(url).catch(() => url))
+      );
+      const insuranceDocUrl = profile.insuranceDocUrl
+        ? await resolveStorageFileUrl(profile.insuranceDocUrl).catch(() => profile.insuranceDocUrl)
+        : '';
+      return { id: d.id, ...profile, certificates, insuranceDocUrl };
+    }));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -127,6 +139,22 @@ export async function adminListBookings(): Promise<Booking[]> {
   try {
     const snap = await getDocs(query(collection(db, path), orderBy('createdAt', 'desc'), limit(100)));
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Booking, 'id'>) }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function adminListDealOffers(): Promise<ChatMessage[]> {
+  const path = 'conversations/*/messages';
+  try {
+    const snap = await getDocs(query(collectionGroup(db, 'messages'), where('type', '==', 'offer'), limit(500)));
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<ChatMessage, 'id'>) }))
+      .sort((a, b) => {
+        const aTime = a.createdAt && 'toDate' in a.createdAt ? a.createdAt.toDate().getTime() : 0;
+        const bTime = b.createdAt && 'toDate' in b.createdAt ? b.createdAt.toDate().getTime() : 0;
+        return bTime - aTime;
+      });
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }

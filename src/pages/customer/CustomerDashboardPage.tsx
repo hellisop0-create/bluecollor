@@ -30,8 +30,10 @@ import { CardSkeleton, EmptyState } from '../../components/common/Feedback';
 import { ConfirmBookingModal } from '../../components/modals/ConfirmBookingModal';
 import { RateExperienceModal } from '../../components/modals/RateExperienceModal';
 import { formatCurrency, formatRelativeTime } from '../../utils/formatters';
+import { useLocale } from '../../context/LocaleContext';
 
 export function CustomerDashboardPage() {
+  const { t } = useLocale();
   const { firebaseUser, userProfile } = useAuth();
   const {
     categories,
@@ -176,7 +178,7 @@ export function CustomerDashboardPage() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search local pros..."
+                placeholder={t('Search local pros...')}
                 className="bc-input bc-input-icon"
               />
             </div>
@@ -187,7 +189,7 @@ export function CustomerDashboardPage() {
             className="bc-btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
-            <span>Post Job</span>
+            <span>{t('Post Job')}</span>
           </Link>
         </div>
       </section>
@@ -208,7 +210,7 @@ export function CustomerDashboardPage() {
       {/* Popular Services */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">Popular Services</h2>
+          <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">{t('Popular Services')}</h2>
           <Link to="/explore" className="text-xs font-medium text-[#4DA3FF] hover:text-[#8CC8FF]">
             All categories
           </Link>
@@ -248,7 +250,7 @@ export function CustomerDashboardPage() {
             {jobs.length === 0 ? (
               <EmptyState
                 icon={Briefcase}
-                title="No job requests yet"
+                title={t('No job requests yet')}
                 description="Post your first service request to receive transparent quotes from verified professionals within 3–5 km."
                 actionLabel="Post a Job"
                 onAction={() => navigate('/customer/post-job')}
@@ -320,7 +322,7 @@ export function CustomerDashboardPage() {
                                     className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium cursor-pointer"
                                   >
                                     <MessageSquare className="w-3.5 h-3.5 text-[#4DA3FF]" />
-                                    <span>Chat</span>
+                                    <span>{t('Chat')}</span>
                                   </button>
                                   {quote.status === 'pending' && (
                                     <>
@@ -330,7 +332,7 @@ export function CustomerDashboardPage() {
                                         className="bc-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold cursor-pointer"
                                       >
                                         <Check className="w-3.5 h-3.5" />
-                                        <span>Accept & Book</span>
+                                        <span>{t('Accept & Book')}</span>
                                       </button>
                                       <button
                                         type="button"
@@ -338,7 +340,7 @@ export function CustomerDashboardPage() {
                                         className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-[var(--bc-border)] text-xs font-medium text-[#EF5350] hover:bg-[#EF5350]/10 cursor-pointer"
                                       >
                                         <X className="w-3.5 h-3.5" />
-                                        <span>Decline</span>
+                                        <span>{t('Decline')}</span>
                                       </button>
                                     </>
                                   )}
@@ -438,7 +440,7 @@ export function CustomerDashboardPage() {
                             className="bc-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold cursor-pointer"
                           >
                             <Star className="w-3.5 h-3.5" />
-                            <span>Rate Experience</span>
+                            <span>{t('Rate Experience')}</span>
                           </button>
                         )}
                       </div>

@@ -11,6 +11,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { JobRequest } from '../../types/marketplace';
 import { ResilientImage } from '../common/ResilientImage';
+import { useLocale } from '../../context/LocaleContext';
 import { formatRelativeTime } from '../../utils/formatters';
 
 interface JobFeedCardProps {
@@ -40,6 +41,7 @@ export function JobFeedCard({
   isOwnJob = false,
   actionHint,
 }: JobFeedCardProps) {
+  const { t } = useLocale();
   const photos = job.photos || [];
   const clientInitials = (job.customerName || 'C')
     .split(' ')
@@ -132,7 +134,7 @@ export function JobFeedCard({
               aria-expanded={false}
               className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl bc-btn-secondary text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>View More</span>
+              <span>{t('View More')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -166,7 +168,7 @@ export function JobFeedCard({
 
               <div className="space-y-1">
                 <h4 className="text-xs font-semibold text-[var(--bc-text-secondary)]">
-                  Description
+                  {t('Description')}
                 </h4>
                 <p className="text-sm text-[var(--bc-text-primary)] leading-relaxed whitespace-pre-line">
                   {job.description}
@@ -176,20 +178,20 @@ export function JobFeedCard({
               {job.requirements && (
                 <div className="space-y-1">
                   <h4 className="text-xs font-semibold text-[var(--bc-text-secondary)]">
-                    Customer Requirements
+                    {t('Customer Requirements')}
                   </h4>
                   <p className="text-sm text-[var(--bc-text-primary)]">{job.requirements}</p>
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--bc-text-secondary)]">
-                <span>Client: {job.customerName}</span>
+                <span>{t('Client')}: {job.customerName}</span>
                 {typeof distanceKm === 'number' && (
-                  <span>Distance: ~{distanceKm.toFixed(1)} km</span>
+                  <span>{t('Distance')}: ~{distanceKm.toFixed(1)} km</span>
                 )}
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-[#2684FF]" />
-                  Preferred date: {job.preferredDate || 'Flexible'}
+                  {t('Preferred date')}: {job.preferredDate || t('Flexible')}
                 </span>
               </div>
 
@@ -206,7 +208,7 @@ export function JobFeedCard({
                       className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5 text-[#2684FF]" />
-                      <span>View Profile</span>
+                      <span>{t('View Profile')}</span>
                     </button>
                   )}
 
@@ -217,7 +219,7 @@ export function JobFeedCard({
                       className="bc-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Chat Now</span>
+                      <span>{t('Chat Now')}</span>
                     </button>
                   )}
 
@@ -229,7 +231,7 @@ export function JobFeedCard({
                       className="bc-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl disabled:opacity-50 text-xs font-medium whitespace-nowrap cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 text-[#2684FF]" />
-                      <span>{alreadyQuoted ? 'Quote Sent' : 'Submit Quote'}</span>
+                      <span>{alreadyQuoted ? t('Quote Sent') : t('Submit Quote')}</span>
                     </button>
                   )}
                 </div>
@@ -240,7 +242,7 @@ export function JobFeedCard({
                   aria-expanded={true}
                   className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] whitespace-nowrap cursor-pointer ml-auto"
                 >
-                  <span>Show Less</span>
+                  <span>{t('Show Less')}</span>
                   <ChevronUp className="w-3.5 h-3.5" />
                 </button>
               </div>

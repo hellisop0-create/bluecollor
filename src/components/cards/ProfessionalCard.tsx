@@ -4,6 +4,7 @@ import { Star, MapPin, MessageSquare } from 'lucide-react';
 import { ProfessionalProfile } from '../../types/marketplace';
 import { ResilientImage } from '../common/ResilientImage';
 import { LevelText } from '../common/StatusText';
+import { useLocale } from '../../context/LocaleContext';
 
 interface ProfessionalCardProps {
   professional: ProfessionalProfile;
@@ -18,6 +19,7 @@ export function ProfessionalCard({
   compareSelected,
   onToggleCompare,
 }: ProfessionalCardProps) {
+  const { t } = useLocale();
   return (
     <article className="bc-surface rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[#4D4F55] transition-colors">
       <div className="space-y-3.5">
@@ -34,7 +36,7 @@ export function ProfessionalCard({
               {professional.fullName}
             </h3>
             <p className="text-xs text-[var(--bc-text-secondary)] mt-0.5 truncate">
-              {professional.categoryName} · {professional.experienceYears} yrs exp
+              {t(professional.categoryName)} · {professional.experienceYears} {t('years experience')}
             </p>
             <div className="flex items-center gap-3 mt-1.5 text-xs">
               <LevelText level={professional.level} />
@@ -51,7 +53,7 @@ export function ProfessionalCard({
 
         <p className="text-sm text-[var(--bc-text-secondary)] line-clamp-2 leading-relaxed">
           {professional.bio ||
-            `Verified ${professional.categoryName.toLowerCase()} specialist serving ${professional.serviceArea}.`}
+            t(`Verified ${professional.categoryName.toLowerCase()} specialist serving ${professional.serviceArea}.`)}
         </p>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--bc-text-secondary)] tabular-nums">
@@ -60,9 +62,9 @@ export function ProfessionalCard({
             {professional.serviceArea}
           </span>
           <span aria-hidden="true">·</span>
-          <span>{professional.completedJobs} jobs</span>
+          <span>{professional.completedJobs} {t('jobs')}</span>
           <span aria-hidden="true">·</span>
-          <span>{professional.satisfiedClients} satisfied</span>
+          <span>{professional.satisfiedClients} {t('satisfied')}</span>
         </div>
       </div>
 
@@ -72,7 +74,7 @@ export function ProfessionalCard({
             to={`/professionals/${professional.id}`}
             className="bc-btn-primary inline-flex items-center justify-center px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0"
           >
-            View Profile
+            {t('View Profile')}
           </Link>
           {onChat && (
             <button
@@ -81,7 +83,7 @@ export function ProfessionalCard({
               className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#4DA3FF]" />
-              <span>Chat</span>
+              <span>{t('Chat')}</span>
             </button>
           )}
         </div>

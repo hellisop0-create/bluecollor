@@ -40,6 +40,11 @@ export function isValidFrenchPostalCode(postcode: string): boolean {
   return /^\d{5}$/.test(postcode.trim());
 }
 
+export function isValidFrenchPhoneNumber(phone: string): boolean {
+  const normalized = phone.trim().replace(/[\s().-]/g, '');
+  return /^(?:0[1-9]\d{8}|\+33[1-9]\d{8}|0033[1-9]\d{8})$/.test(normalized);
+}
+
 export function toEuroCents(amount: number): number {
   return Math.max(0, Math.round(Number(amount) * 100));
 }

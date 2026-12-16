@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { MessageSquare, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
+import { useLocale } from '../context/LocaleContext';
 import { ChatWindowContent } from '../components/chat/ChatWindowContent';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { EmptyState } from '../components/common/Feedback';
 import { formatRelativeTime } from '../utils/formatters';
 
 export function ChatsPage() {
+  const { t } = useLocale();
   const { firebaseUser } = useAuth();
   const {
     conversations,
@@ -42,7 +44,7 @@ export function ChatsPage() {
       <div className="max-w-[780px] mx-auto px-4 pt-6 pb-8">
         <EmptyState
           icon={MessageSquare}
-          title="No conversations yet"
+          title={t('No conversations yet')}
           description="Start a chat from any job post, quote, or professional profile to message in real time."
         />
       </div>
@@ -59,14 +61,14 @@ export function ChatsPage() {
           }`}
         >
           <div className="p-3.5 border-b border-[var(--bc-border)] space-y-2.5">
-            <h1 className="text-base font-semibold text-[var(--bc-text-primary)]">Chats</h1>
+            <h1 className="text-base font-semibold text-[var(--bc-text-primary)]">{t('Chats')}</h1>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--bc-text-secondary)]" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search conversations..."
+                placeholder={t('Search conversations...')}
                 className="bc-input bc-input-icon text-xs bg-[var(--bc-bg-card)]"
               />
             </div>

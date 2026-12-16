@@ -2,8 +2,10 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, X } from 'lucide-react';
 import { useMarketplace } from '../../context/MarketplaceContext';
+import { useLocale } from '../../context/LocaleContext';
 
 export function LoginRequiredModal() {
+  const { t } = useLocale();
   const { loginModalOpen, closeLoginRequiredModal } = useMarketplace();
   const navigate = useNavigate();
 
@@ -40,14 +42,14 @@ export function LoginRequiredModal() {
               id="login-required-title"
               className="text-lg font-bold text-[#FFFFFF]"
             >
-              Login Required
+              {t('Login Required')}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={() => closeLoginRequiredModal(true)}
-            aria-label="Cancel"
+            aria-label={t('Cancel')}
             className="p-2 rounded-xl text-[#A7A7AD] hover:text-[#FFFFFF] hover:bg-[#292A2E] cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -55,7 +57,7 @@ export function LoginRequiredModal() {
         </div>
 
         <p className="text-sm text-[#A7A7AD] leading-relaxed">
-          Please log in or create an account first to start conversations and contact professionals.
+          {t('Please log in or create an account first to start conversations and contact professionals.')}
         </p>
 
         <div className="flex flex-col gap-2.5 pt-1">
@@ -64,21 +66,21 @@ export function LoginRequiredModal() {
             onClick={handleGoToLogin}
             className="w-full min-h-[44px] rounded-xl bg-[#2684FF] hover:bg-[#3D92FF] text-[#FFFFFF] text-sm font-semibold transition-colors cursor-pointer"
           >
-            Log In
+            {t('Log In')}
           </button>
           <button
             type="button"
             onClick={handleGoToSignup}
             className="w-full min-h-[44px] rounded-xl bg-[#292A2E] hover:bg-[#32343A] border border-[#36373B] text-[#FFFFFF] text-sm font-semibold transition-colors cursor-pointer"
           >
-            Sign Up
+            {t('Sign Up')}
           </button>
           <button
             type="button"
             onClick={() => closeLoginRequiredModal(true)}
             className="w-full min-h-[40px] rounded-xl text-[#A7A7AD] hover:text-[#FFFFFF] text-xs font-medium transition-colors cursor-pointer"
           >
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       </div>

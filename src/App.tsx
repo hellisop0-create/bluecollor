@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AppShell } from './components/layout/AppShell';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { CardSkeleton } from './components/common/Feedback';
+import { LocaleProvider } from './context/LocaleContext';
 
 const LandingPage = lazy(() =>
   import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -67,7 +68,8 @@ function RouteFallback() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
+      <LocaleProvider>
+       <ThemeProvider>
         <AuthProvider>
           <MarketplaceProvider>
             <BrowserRouter>
@@ -161,7 +163,8 @@ export default function App() {
             </BrowserRouter>
           </MarketplaceProvider>
         </AuthProvider>
-      </ThemeProvider>
+       </ThemeProvider>
+      </LocaleProvider>
     </ErrorBoundary>
   );
 }

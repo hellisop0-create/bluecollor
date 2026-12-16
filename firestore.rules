@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -220,8 +221,14 @@ service cloud.firestore {
     }
 
     function isValidReview(data) {
-      return data.keys().hasAll(['bookingId', 'jobId', 'customerId', 'customerName', 'professionalId', 'rating', 'status', 'createdAt']) &&
-        data.keys().hasOnly(['bookingId', 'jobId', 'customerId', 'customerName', 'professionalId', 'rating', 'comment', 'status', 'createdAt']) &&
+      return data.keys().hasAll([
+          'bookingId', 'jobId', 'customerId', 'customerName',
+          'professionalId', 'rating', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookingId', 'jobId', 'customerId', 'customerName',
+          'professionalId', 'rating', 'comment', 'status', 'createdAt'
+        ]) &&
         isValidId(data.bookingId) &&
         isValidId(data.jobId) &&
         isValidId(data.customerId) &&
@@ -235,40 +242,59 @@ service cloud.firestore {
 
     function isValidConversation(data) {
       return data.keys().hasAll([
-          'participantIds', 'customerId', 'customerName', 'professionalId',
-          'professionalName', 'lastMessage', 'lastMessageAt', 'createdAt', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'participantIds', 'customerId', 'customerName', 'customerPhoto',
-          'professionalId', 'professionalName', 'professionalPhoto',
-          'jobId', 'lastMessage', 'lastMessageAt', 'unreadBy', 'createdAt', 'updatedAt'
-        ]) &&
-        data.participantIds is list && data.participantIds.size() == 2 &&
-        data.participantIds[0] is string && data.participantIds[1] is string &&
-        isValidId(data.customerId) &&
-        isBoundedString(data.customerName, 2, 100) &&
-        (!('customerPhoto' in data) || isBoundedString(data.customerPhoto, 0, 1000)) &&
-        isValidId(data.professionalId) &&
-        isBoundedString(data.professionalName, 2, 100) &&
-        (!('professionalPhoto' in data) || isBoundedString(data.professionalPhoto, 0, 1000)) &&
-        (!('jobId' in data) || isBoundedString(data.jobId, 0, 128)) &&
-        isBoundedString(data.lastMessage, 0, 500) &&
-        data.lastMessageAt is timestamp &&
-        (!('unreadBy' in data) || data.unreadBy is map) &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
+        'participantIds', 'customerId', 'customerName', 'professionalId',
+        'professionalName', 'lastMessage', 'lastMessageAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'participantIds', 'customerId', 'customerName', 'customerPhoto',
+        'professionalId', 'professionalName', 'professionalPhoto',
+        'jobId', 'lastMessage', 'lastMessageAt', 'unreadBy',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.participantIds is list && data.participantIds.size() == 2 &&
+      data.participantIds[0] is string && data.participantIds[1] is string &&
+      isValidId(data.customerId) &&
+      isBoundedString(data.customerName, 2, 100) &&
+      (!('customerPhoto' in data) || isBoundedString(data.customerPhoto, 0, 1000)) &&
+      isValidId(data.professionalId) &&
+      isBoundedString(data.professionalName, 2, 100) &&
+      (!('professionalPhoto' in data) || isBoundedString(data.professionalPhoto, 0, 1000)) &&
+      (!('jobId' in data) || isBoundedString(data.jobId, 0, 128)) &&
+      isBoundedString(data.lastMessage, 0, 500) &&
+      data.lastMessageAt is timestamp &&
+      (!('unreadBy' in data) || data.unreadBy is map) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
     }
 
+    // Updated to support normal messages and price offers
     function isValidChatMessage(data) {
-      return data.keys().hasAll(['conversationId', 'senderId', 'senderName', 'readBy', 'createdAt']) &&
-        data.keys().hasOnly(['conversationId', 'senderId', 'senderName', 'text', 'imageUrl', 'readBy', 'createdAt']) &&
-        isValidId(data.conversationId) &&
-        isValidId(data.senderId) &&
-        isBoundedString(data.senderName, 1, 100) &&
-        (!('text' in data) || isBoundedString(data.text, 0, 2000)) &&
-        (!('imageUrl' in data) || isBoundedString(data.imageUrl, 0, 1000)) &&
-        isBoundedStringList(data.readBy, 5) &&
-        data.createdAt is timestamp;
+      return data.keys().hasAll([
+        'conversationId', 'senderId', 'senderName', 'readBy', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'conversationId', 'senderId', 'senderName', 'text', 'imageUrl',
+        'readBy', 'createdAt', 'type', 'offerAmount', 'offerCurrency',
+        'offerStatus', 'offerCustomerName', 'offerProfessionalName', 'respondedAt'
+      ]) &&
+      isValidId(data.conversationId) &&
+      isValidId(data.senderId) &&
+      isBoundedString(data.senderName, 1, 100) &&
+      (!('text' in data) || isBoundedString(data.text, 0, 2000)) &&
+      (!('imageUrl' in data) || isBoundedString(data.imageUrl, 0, 1000)) &&
+      isBoundedStringList(data.readBy, 5) &&
+      (!('type' in data) || data.type == 'offer') &&
+      (!('offerAmount' in data) || (
+        data.offerAmount is number &&
+        data.offerAmount > 0 &&
+        data.offerAmount <= 1000000
+      )) &&
+      (!('offerCurrency' in data) || data.offerCurrency == 'EUR') &&
+      (!('offerStatus' in data) || data.offerStatus in ['pending', 'accepted', 'rejected']) &&
+      (!('offerCustomerName' in data) || isBoundedString(data.offerCustomerName, 1, 100)) &&
+      (!('offerProfessionalName' in data) || isBoundedString(data.offerProfessionalName, 1, 100)) &&
+      (!('respondedAt' in data) || data.respondedAt is timestamp) &&
+      data.createdAt is timestamp;
     }
 
     function isValidNotification(data) {
@@ -285,27 +311,29 @@ service cloud.firestore {
 
     function isValidLevelUpgradeRequest(data) {
       return data.keys().hasAll([
-          'professionalId', 'professionalName', 'currentLevel', 'requestedLevel',
-          'satisfiedClients', 'completedJobs', 'averageRating', 'status', 'createdAt', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'professionalId', 'professionalName', 'professionalPhoto',
-          'currentLevel', 'requestedLevel', 'satisfiedClients', 'completedJobs',
-          'averageRating', 'status', 'rejectionReason', 'reviewedBy', 'createdAt', 'updatedAt'
-        ]) &&
-        isValidId(data.professionalId) &&
-        isBoundedString(data.professionalName, 2, 100) &&
-        (!('professionalPhoto' in data) || isBoundedString(data.professionalPhoto, 0, 1000)) &&
-        data.currentLevel is number && data.currentLevel >= 0 && data.currentLevel <= 3 &&
-        data.requestedLevel is number && data.requestedLevel == data.currentLevel + 1 &&
-        data.satisfiedClients is number && data.satisfiedClients >= 0 &&
-        data.completedJobs is number && data.completedJobs >= 0 &&
-        data.averageRating is number && data.averageRating >= 0 && data.averageRating <= 5 &&
-        data.status in ['pending', 'approved', 'rejected'] &&
-        (!('rejectionReason' in data) || isBoundedString(data.rejectionReason, 0, 500)) &&
-        (!('reviewedBy' in data) || isBoundedString(data.reviewedBy, 0, 128)) &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
+        'professionalId', 'professionalName', 'currentLevel',
+        'requestedLevel', 'satisfiedClients', 'completedJobs',
+        'averageRating', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'professionalId', 'professionalName', 'professionalPhoto',
+        'currentLevel', 'requestedLevel', 'satisfiedClients',
+        'completedJobs', 'averageRating', 'status',
+        'rejectionReason', 'reviewedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.professionalId) &&
+      isBoundedString(data.professionalName, 2, 100) &&
+      (!('professionalPhoto' in data) || isBoundedString(data.professionalPhoto, 0, 1000)) &&
+      data.currentLevel is number && data.currentLevel >= 0 && data.currentLevel <= 3 &&
+      data.requestedLevel is number && data.requestedLevel == data.currentLevel + 1 &&
+      data.satisfiedClients is number && data.satisfiedClients >= 0 &&
+      data.completedJobs is number && data.completedJobs >= 0 &&
+      data.averageRating is number && data.averageRating >= 0 && data.averageRating <= 5 &&
+      data.status in ['pending', 'approved', 'rejected'] &&
+      (!('rejectionReason' in data) || isBoundedString(data.rejectionReason, 0, 500)) &&
+      (!('reviewedBy' in data) || isBoundedString(data.reviewedBy, 0, 128)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
     }
 
     function isValidServiceCategory(data) {
@@ -323,47 +351,60 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll([
-          'defaultMatchingRadiusKm', 'maxMatchingRadiusKm', 'levelThresholds',
-          'supportedAreas', 'paymentProviderConfigured', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'defaultMatchingRadiusKm', 'maxMatchingRadiusKm', 'levelThresholds',
-          'supportedAreas', 'paymentProviderConfigured', 'updatedAt', 'updatedBy'
-        ]) &&
-        data.defaultMatchingRadiusKm is number && data.defaultMatchingRadiusKm >= 1 && data.defaultMatchingRadiusKm <= 5 &&
-        data.maxMatchingRadiusKm is number && data.maxMatchingRadiusKm >= 1 && data.maxMatchingRadiusKm <= 5 &&
-        data.levelThresholds is map &&
-        isBoundedStringList(data.supportedAreas, 50) &&
-        data.paymentProviderConfigured is bool &&
-        data.updatedAt is timestamp &&
-        (!('updatedBy' in data) || isBoundedString(data.updatedBy, 0, 128));
+        'defaultMatchingRadiusKm', 'maxMatchingRadiusKm',
+        'levelThresholds', 'supportedAreas',
+        'paymentProviderConfigured', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'defaultMatchingRadiusKm', 'maxMatchingRadiusKm',
+        'levelThresholds', 'supportedAreas',
+        'paymentProviderConfigured', 'updatedAt', 'updatedBy'
+      ]) &&
+      data.defaultMatchingRadiusKm is number &&
+      data.defaultMatchingRadiusKm >= 1 && data.defaultMatchingRadiusKm <= 5 &&
+      data.maxMatchingRadiusKm is number &&
+      data.maxMatchingRadiusKm >= 1 && data.maxMatchingRadiusKm <= 5 &&
+      data.levelThresholds is map &&
+      isBoundedStringList(data.supportedAreas, 50) &&
+      data.paymentProviderConfigured is bool &&
+      data.updatedAt is timestamp &&
+      (!('updatedBy' in data) || isBoundedString(data.updatedBy, 0, 128));
     }
 
     function isValidAdminLog(data) {
-      return data.keys().hasAll(['adminId', 'adminEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
-        data.keys().hasOnly(['adminId', 'adminEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
-        isValidId(data.adminId) &&
-        isBoundedString(data.adminEmail, 3, 180) &&
-        isBoundedString(data.action, 2, 100) &&
-        isBoundedString(data.targetType, 2, 60) &&
-        isBoundedString(data.targetId, 1, 128) &&
-        isBoundedString(data.details, 1, 1000) &&
-        data.createdAt is timestamp;
+      return data.keys().hasAll([
+        'adminId', 'adminEmail', 'action', 'targetType',
+        'targetId', 'details', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'adminId', 'adminEmail', 'action', 'targetType',
+        'targetId', 'details', 'createdAt'
+      ]) &&
+      isValidId(data.adminId) &&
+      isBoundedString(data.adminEmail, 3, 180) &&
+      isBoundedString(data.action, 2, 100) &&
+      isBoundedString(data.targetType, 2, 60) &&
+      isBoundedString(data.targetId, 1, 128) &&
+      isBoundedString(data.details, 1, 1000) &&
+      data.createdAt is timestamp;
     }
 
     // -------------------------------------------------------------------------
-    // Collection Rules
+    // ADMINS
     // -------------------------------------------------------------------------
-
     match /admins/{adminUid} {
       allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
       allow list: if isAdmin();
       allow create, update, delete: if isValidId(adminUid) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // USERS
+    // -------------------------------------------------------------------------
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
+
       allow create: if isVerified() &&
         isValidId(userId) &&
         isOwner(userId) &&
@@ -373,6 +414,7 @@ service cloud.firestore {
         incoming().accountStatus == 'active' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(userId) &&
         isValidUser(incoming()) &&
@@ -386,21 +428,31 @@ service cloud.firestore {
             incoming().role == existing().role &&
             incoming().accountStatus == existing().accountStatus &&
             incoming().email == existing().email &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'photoUrl', 'location', 'country', 'postcode', 'fcmTokens', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'phone', 'photoUrl', 'location',
+              'country', 'postcode', 'fcmTokens', 'updatedAt'
+            ])
           )
         );
+
       allow delete: if isValidId(userId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // PROFESSIONALS
+    // -------------------------------------------------------------------------
     match /professionals/{profId} {
       allow get: if isValidId(profId) && (
         existing().status == 'approved' ||
         isOwner(profId) ||
         isAdmin()
       );
-      allow list: if existing().status == 'approved' ||
+
+      allow list: if
+        existing().status == 'approved' ||
         (isSignedIn() && existing().userId == request.auth.uid) ||
         isAdmin();
+
       allow create: if isVerified() &&
         isValidId(profId) &&
         isOwner(profId) &&
@@ -414,6 +466,7 @@ service cloud.firestore {
         incoming().reviewCount == 0 &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(profId) &&
         isValidProfessional(incoming()) &&
@@ -435,27 +488,35 @@ service cloud.firestore {
                 existing().status == 'rejected' &&
                 incoming().status == 'pending' &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
-                  'fullName', 'photoUrl', 'categoryId', 'categoryName', 'skills',
-                  'experienceYears', 'bio', 'serviceArea', 'country', 'postcode', 'lat', 'lng',
-                  'geohash', 'serviceAreas', 'qualifications', 'certificates',
-                  'insuranceDocUrl', 'profileCompletion', 'status', 'rejectionReason', 'updatedAt'
+                  'fullName', 'photoUrl', 'categoryId', 'categoryName',
+                  'skills', 'experienceYears', 'bio', 'serviceArea',
+                  'country', 'postcode', 'lat', 'lng', 'geohash',
+                  'serviceAreas', 'qualifications', 'certificates',
+                  'insuranceDocUrl', 'profileCompletion',
+                  'status', 'rejectionReason', 'updatedAt'
                 ])
               ) ||
               (
                 incoming().status == existing().status &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
-                  'fullName', 'photoUrl', 'categoryId', 'categoryName', 'skills',
-                  'experienceYears', 'bio', 'serviceArea', 'country', 'postcode', 'lat', 'lng',
-                  'geohash', 'serviceAreas', 'qualifications', 'certificates',
-                  'insuranceDocUrl', 'profileCompletion', 'available', 'updatedAt'
+                  'fullName', 'photoUrl', 'categoryId', 'categoryName',
+                  'skills', 'experienceYears', 'bio', 'serviceArea',
+                  'country', 'postcode', 'lat', 'lng', 'geohash',
+                  'serviceAreas', 'qualifications', 'certificates',
+                  'insuranceDocUrl', 'profileCompletion',
+                  'available', 'updatedAt'
                 ])
               )
             )
           )
         );
+
       allow delete: if isValidId(profId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // JOBS
+    // -------------------------------------------------------------------------
     match /jobs/{jobId} {
       function isApprovedProfessionalUser() {
         return isVerified() &&
@@ -466,22 +527,20 @@ service cloud.firestore {
       allow get: if isValidId(jobId) && (
         existing().status in ['open', 'quoted'] ||
         (
-          isSignedIn() && (
+          isSignedIn() &&
+          (
             existing().customerId == request.auth.uid ||
             isApprovedProfessionalUser() ||
             isAdmin()
           )
         )
       );
+
       allow list: if (
         existing().status in ['open', 'quoted'] ||
-        (
-          isSignedIn() && (
-            existing().customerId == request.auth.uid ||
-            isAdmin()
-          )
-        )
+        (isSignedIn() && (existing().customerId == request.auth.uid || isAdmin()))
       );
+
       allow create: if isVerified() &&
         isValidId(jobId) &&
         isValidJob(incoming()) &&
@@ -489,6 +548,7 @@ service cloud.firestore {
         incoming().status == 'open' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(jobId) &&
         isValidJob(incoming()) &&
@@ -502,18 +562,25 @@ service cloud.firestore {
             existing().status != 'completed' &&
             existing().status != 'cancelled' &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'title', 'description', 'requirements', 'photos', 'preferredDate', 'status', 'updatedAt'
+              'title', 'description', 'requirements',
+              'photos', 'preferredDate', 'status', 'updatedAt'
             ])
           )
         );
+
       allow delete: if isValidId(jobId) && isAdmin();
 
       match /private/{docId} {
-        allow get: if isValidId(jobId) && isValidId(docId) && isSignedIn() && (
-          get(/databases/$(database)/documents/jobs/$(jobId)).data.customerId == request.auth.uid ||
-          isAdmin()
-        );
+        allow get: if isValidId(jobId) &&
+          isValidId(docId) &&
+          isSignedIn() &&
+          (
+            get(/databases/$(database)/documents/jobs/$(jobId)).data.customerId == request.auth.uid ||
+            isAdmin()
+          );
+
         allow list: if isAdmin();
+
         allow create: if isVerified() &&
           isValidId(jobId) &&
           isValidId(docId) &&
@@ -523,10 +590,14 @@ service cloud.firestore {
           incoming().createdAt == request.time &&
           exists(/databases/$(database)/documents/jobs/$(jobId)) &&
           get(/databases/$(database)/documents/jobs/$(jobId)).data.customerId == request.auth.uid;
+
         allow update, delete: if isValidId(jobId) && isValidId(docId) && isAdmin();
       }
     }
 
+    // -------------------------------------------------------------------------
+    // QUOTES
+    // -------------------------------------------------------------------------
     match /quotes/{quoteId} {
       function isApprovedPro() {
         return isVerified() &&
@@ -539,11 +610,13 @@ service cloud.firestore {
         existing().professionalId == request.auth.uid ||
         isAdmin()
       );
+
       allow list: if isSignedIn() && (
         existing().customerId == request.auth.uid ||
         existing().professionalId == request.auth.uid ||
         isAdmin()
       );
+
       allow create: if isVerified() &&
         isValidId(quoteId) &&
         isValidQuote(incoming()) &&
@@ -554,6 +627,7 @@ service cloud.firestore {
         isApprovedPro() &&
         exists(/databases/$(database)/documents/jobs/$(incoming().jobId)) &&
         get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.customerId == incoming().customerId;
+
       allow update: if isVerified() &&
         isValidId(quoteId) &&
         isValidQuote(incoming()) &&
@@ -577,20 +651,26 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
           )
         );
+
       allow delete: if isValidId(quoteId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // BOOKINGS
+    // -------------------------------------------------------------------------
     match /bookings/{bookingId} {
       allow get: if isValidId(bookingId) && isSignedIn() && (
         existing().customerId == request.auth.uid ||
         existing().professionalId == request.auth.uid ||
         isAdmin()
       );
+
       allow list: if isSignedIn() && (
         existing().customerId == request.auth.uid ||
         existing().professionalId == request.auth.uid ||
         isAdmin()
       );
+
       allow create: if isVerified() &&
         isValidId(bookingId) &&
         isValidBooking(incoming()) &&
@@ -602,6 +682,7 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/quotes/$(incoming().quoteId)) &&
         get(/databases/$(database)/documents/quotes/$(incoming().quoteId)).data.customerId == request.auth.uid &&
         get(/databases/$(database)/documents/quotes/$(incoming().quoteId)).data.professionalId == incoming().professionalId;
+
       allow update: if isVerified() &&
         isValidId(bookingId) &&
         isValidBooking(incoming()) &&
@@ -625,21 +706,29 @@ service cloud.firestore {
             existing().status != 'completed' &&
             existing().status != 'cancelled' &&
             (existing().customerId == request.auth.uid || existing().professionalId == request.auth.uid) &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'appointmentDate', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'paymentStatus', 'appointmentDate', 'updatedAt'
+            ])
           )
         );
+
       allow delete: if isValidId(bookingId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // REVIEWS
+    // -------------------------------------------------------------------------
     match /reviews/{reviewId} {
       allow get: if isValidId(reviewId) && (
         existing().status == 'approved' ||
         (isSignedIn() && (existing().customerId == request.auth.uid || existing().professionalId == request.auth.uid)) ||
         isAdmin()
       );
+
       allow list: if existing().status == 'approved' ||
         (isSignedIn() && (existing().customerId == request.auth.uid || existing().professionalId == request.auth.uid)) ||
         isAdmin();
+
       allow create: if isVerified() &&
         isValidId(reviewId) &&
         isValidReview(incoming()) &&
@@ -651,84 +740,110 @@ service cloud.firestore {
         get(/databases/$(database)/documents/bookings/$(reviewId)).data.customerId == request.auth.uid &&
         get(/databases/$(database)/documents/bookings/$(reviewId)).data.professionalId == incoming().professionalId &&
         get(/databases/$(database)/documents/bookings/$(reviewId)).data.status == 'completed';
+
       allow update: if isVerified() &&
         isValidId(reviewId) &&
         isValidReview(incoming()) &&
         isAdmin();
+
       allow delete: if isValidId(reviewId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // CONVERSATIONS AND MESSAGES
+    // -------------------------------------------------------------------------
     match /conversations/{conversationId} {
-      allow get: if isValidId(conversationId) && isSignedIn() && (
-        request.auth.uid in existing().participantIds ||
-        isAdmin()
-      );
-      allow list: if isSignedIn() && (
-        request.auth.uid in existing().participantIds ||
-        isAdmin()
-      );
+
+      function isConversationParticipant() {
+        return isSignedIn() &&
+          exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+          request.auth.uid in get(
+            /databases/$(database)/documents/conversations/$(conversationId)
+          ).data.participantIds;
+      }
+
+      allow get: if isValidId(conversationId) &&
+        (isConversationParticipant() || isAdmin());
+
+      allow list: if isSignedIn() &&
+        (request.auth.uid in resource.data.participantIds || isAdmin());
+
       allow create: if isVerified() &&
         isValidId(conversationId) &&
         isValidConversation(incoming()) &&
         request.auth.uid in incoming().participantIds &&
-        incoming().customerId in incoming().participantIds &&
-        incoming().professionalId in incoming().participantIds &&
+        (
+          incoming().customerId == request.auth.uid ||
+          incoming().professionalId == request.auth.uid
+        ) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(conversationId) &&
         isValidConversation(incoming()) &&
+        request.auth.uid in existing().participantIds &&
         incoming().participantIds == existing().participantIds &&
         incoming().customerId == existing().customerId &&
         incoming().professionalId == existing().professionalId &&
         incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        (
-          isAdmin() ||
-          (
-            request.auth.uid in existing().participantIds &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'unreadBy', 'updatedAt'])
-          )
-        );
+        incoming().updatedAt == request.time;
+
       allow delete: if isValidId(conversationId) && isAdmin();
 
       match /messages/{messageId} {
-        function isConversationParticipant() {
-          return isSignedIn() &&
-            request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
-        }
+        allow get, list: if isVerified() &&
+          (isConversationParticipant() || isAdmin());
 
-        allow get: if isValidId(conversationId) && isValidId(messageId) && (isConversationParticipant() || isAdmin());
-        allow list: if isValidId(conversationId) && (isConversationParticipant() || isAdmin());
         allow create: if isVerified() &&
           isValidId(conversationId) &&
           isValidId(messageId) &&
-          isConversationParticipant() &&
           isValidChatMessage(incoming()) &&
           incoming().conversationId == conversationId &&
           incoming().senderId == request.auth.uid &&
+          (isConversationParticipant() || isAdmin()) &&
           incoming().createdAt == request.time;
+
         allow update: if isVerified() &&
           isValidId(conversationId) &&
           isValidId(messageId) &&
-          isConversationParticipant() &&
           isValidChatMessage(incoming()) &&
-          incoming().senderId == existing().senderId &&
           incoming().conversationId == existing().conversationId &&
-          incoming().createdAt == existing().createdAt &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['readBy']);
-        allow delete: if isValidId(conversationId) && isValidId(messageId) && isAdmin();
+          incoming().senderId == existing().senderId &&
+          (isConversationParticipant() || isAdmin()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'offerStatus', 'respondedAt', 'readBy'
+          ]);
+
+        allow delete: if isAdmin();
       }
     }
 
+    // Collection-group reads are used only by the admin deal offers screen.
+    match /{path=**}/messages/{messageId} {
+      allow list: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // NOTIFICATIONS
+    // -------------------------------------------------------------------------
     match /notifications/{notificationId} {
-      allow get: if isValidId(notificationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow get: if isValidId(notificationId) && isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid ||
+        isAdmin()
+      );
+
       allow create: if isVerified() &&
         isValidId(notificationId) &&
         isValidNotification(incoming()) &&
         incoming().read == false &&
         incoming().createdAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(notificationId) &&
         isValidNotification(incoming()) &&
@@ -741,56 +856,70 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['read'])
           )
         );
-      allow delete: if isValidId(notificationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow delete: if isValidId(notificationId) && (
+        isAdmin() ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
     }
 
+    // -------------------------------------------------------------------------
+    // LEVEL UPGRADE REQUESTS
+    // -------------------------------------------------------------------------
     match /levelUpgradeRequests/{requestId} {
-      allow get: if isValidId(requestId) && isSignedIn() && (existing().professionalId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (existing().professionalId == request.auth.uid || isAdmin());
+      allow get: if isValidId(requestId) && isSignedIn() && (
+        existing().professionalId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        existing().professionalId == request.auth.uid ||
+        isAdmin()
+      );
+
       allow create: if isVerified() &&
         isValidId(requestId) &&
         isValidLevelUpgradeRequest(incoming()) &&
         incoming().professionalId == request.auth.uid &&
         incoming().status == 'pending' &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time &&
-        exists(/databases/$(database)/documents/professionals/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/professionals/$(request.auth.uid)).data.status == 'approved' &&
-        get(/databases/$(database)/documents/professionals/$(request.auth.uid)).data.level == incoming().currentLevel &&
-        get(/databases/$(database)/documents/professionals/$(request.auth.uid)).data.satisfiedClients == incoming().satisfiedClients &&
-        get(/databases/$(database)/documents/professionals/$(request.auth.uid)).data.completedJobs == incoming().completedJobs;
+        incoming().updatedAt == request.time;
+
       allow update: if isVerified() &&
         isValidId(requestId) &&
         isValidLevelUpgradeRequest(incoming()) &&
-        isAdmin() &&
         incoming().professionalId == existing().professionalId &&
         incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
       allow delete: if isValidId(requestId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // SERVICE CATEGORIES
+    // -------------------------------------------------------------------------
     match /serviceCategories/{categoryId} {
-      allow get: if isValidId(categoryId);
-      allow list: if true;
-      allow create, update: if isVerified() && isValidId(categoryId) && isAdmin() && isValidServiceCategory(incoming()) && incoming().updatedAt == request.time;
-      allow delete: if isValidId(categoryId) && isAdmin();
+      allow get, list: if isValidId(categoryId);
+      allow create, update, delete: if isValidId(categoryId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // PLATFORM SETTINGS
+    // -------------------------------------------------------------------------
     match /platformSettings/{settingId} {
-      allow get: if isValidId(settingId);
-      allow list: if true;
-      allow create, update: if isVerified() && isValidId(settingId) && isAdmin() && isValidPlatformSettings(incoming()) && incoming().updatedAt == request.time;
-      allow delete: if isValidId(settingId) && isAdmin();
+      allow get, list: if isValidId(settingId);
+      allow create, update, delete: if isValidId(settingId) && isAdmin();
     }
 
+    // -------------------------------------------------------------------------
+    // ADMIN LOGS
+    // -------------------------------------------------------------------------
     match /adminLogs/{logId} {
-      allow get: if isValidId(logId) && isAdmin();
-      allow list: if isAdmin();
-      allow create: if isVerified() &&
-        isValidId(logId) &&
+      allow get, list: if isValidId(logId) && isAdmin();
+      allow create: if isValidId(logId) &&
         isAdmin() &&
         isValidAdminLog(incoming()) &&
-        incoming().adminId == request.auth.uid &&
         incoming().createdAt == request.time;
       allow update, delete: if false;
     }

@@ -10,8 +10,10 @@ import {
 } from '../../services/auth/authService';
 import { isValidEmail } from '../../utils/validation';
 import { usePostAuthRedirect } from '../../hooks/usePostAuthRedirect';
+import { useLocale } from '../../context/LocaleContext';
 
 export function LoginPage() {
+  const { t } = useLocale();
   const { setPendingSignupRole, refreshProfile } = useAuth();
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [email, setEmail] = useState('');
@@ -82,19 +84,19 @@ export function LoginPage() {
       <div className="bc-surface rounded-2xl p-6 sm:p-7 space-y-5">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-[var(--bc-text-primary)]">
-            {mode === 'forgot' ? 'Forgot Password' : 'Welcome Back'}
+            {mode === 'forgot' ? t('Forgot Password') : t('Welcome Back')}
           </h1>
           <p className="text-xs text-[var(--bc-text-secondary)]">
             {mode === 'forgot'
-              ? 'Enter your email to receive a password reset link.'
-              : 'Sign in to continue to Blue Collor.'}
+              ? t('Enter your email to receive a password reset link.')
+              : t('Sign in to continue to Blue Collor.')}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Email
+              {t('Email')}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
@@ -113,7 +115,7 @@ export function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-[var(--bc-text-secondary)]">
-                  Password
+                  {t('Password')}
                 </label>
                 <button
                   type="button"
@@ -124,7 +126,7 @@ export function LoginPage() {
                   }}
                   className="text-xs text-[#2684FF] hover:underline cursor-pointer"
                 >
-                  Forgot Password
+                  {t('Forgot Password')}
                 </button>
               </div>
               <div className="relative">
@@ -134,7 +136,7 @@ export function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t('Enter your password')}
                   className="bc-input bc-input-icon"
                 />
               </div>
@@ -144,14 +146,14 @@ export function LoginPage() {
           {error && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/30 text-xs text-[#EF5350]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <span>{t(error)}</span>
             </div>
           )}
 
           {notice && (
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#00B96B]/10 border border-[#00B96B]/30 text-xs text-[#00B96B]">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{notice}</span>
+              <span>{t(notice)}</span>
             </div>
           )}
 
@@ -162,10 +164,10 @@ export function LoginPage() {
           >
             <span>
               {loading
-                ? 'Please wait...'
+                ? t('Please wait...')
                 : mode === 'forgot'
-                ? 'Send Reset Link'
-                : 'Login'}
+                ? t('Send Reset Link')
+                : t('Login')}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -180,7 +182,7 @@ export function LoginPage() {
               }}
               className="w-full text-center text-xs text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] py-1.5 cursor-pointer"
             >
-              Back to Login
+              {t('Back to Login')}
             </button>
           )}
         </form>
@@ -189,7 +191,7 @@ export function LoginPage() {
           <>
             <div className="relative flex items-center py-0.5">
               <div className="flex-1 border-t border-[var(--bc-border)]" />
-              <span className="px-3 text-xs text-[var(--bc-text-secondary)]">or</span>
+              <span className="px-3 text-xs text-[var(--bc-text-secondary)]">{t('or')}</span>
               <div className="flex-1 border-t border-[var(--bc-border)]" />
             </div>
 
@@ -217,7 +219,7 @@ export function LoginPage() {
                   d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.23 0 3.05 2.8 1.02 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.97-5.22z"
                 />
               </svg>
-              <span>Continue with Google</span>
+              <span>{t('Continue with Google')}</span>
             </button>
 
             <div className="pt-2 border-t border-[var(--bc-border)] text-center">
@@ -225,7 +227,7 @@ export function LoginPage() {
                 to="/register"
                 className="text-xs font-medium text-[#2684FF] hover:underline"
               >
-                Create an Account
+                {t('Create an Account')}
               </Link>
             </div>
           </>

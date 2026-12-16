@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setPendingSignupRole = useCallback((role: 'customer' | 'professional') => {
     try {
-      sessionStorage.setItem(PENDING_ROLE_KEY, role);
+      localStorage.setItem(PENDING_ROLE_KEY, role);
     } catch {
       // ignore
     }
@@ -58,16 +58,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAdmin(adminStatus);
 
       let profile = await getUserProfile(user.uid);
-      if (!profile && user.emailVerified) {
-        let intendedRole: 'customer' | 'professional' = 'customer';
+      if (profile) {
         try {
-          const saved = sessionStorage.getItem(PENDING_ROLE_KEY);
-          if (saved === 'professional') intendedRole = 'professional';
-          sessionStorage.removeItem(PENDING_ROLE_KEY);
+          localStorage.removeItem(PENDING_ROLE_KEY);
         } catch {
           // ignore
         }
-        profile = await ensureUserProfile(user, { role: intendedRole });
+      }
+      if (!profile && user.emailVerified) {
+        let intendedRole: 'customer' | 'professional' | null = null;
+        try {
+          const saved = localStorage.getItem(PENDING_ROLE_KEY);
+          if (saved === 'professional' || saved === 'customer') intendedRole = saved;
+        } catch {
+          // ignore
+        }
+        if (intendedRole) {
+          await user.getIdToken(true);
+          profile = await ensureUserProfile(user, { role: intendedRole });
+          try {
+            localStorage.removeItem(PENDING_ROLE_KEY);
+          } catch {
+            // ignore
+          }
+        }
       }
       setUserProfile(profile);
 
@@ -110,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const effectiveRole: UserRole | null = isAdmin
     ? 'admin'
-    : userProfile?.role || (professionalProfile ? 'professional' : firebaseUser ? 'customer' : null);
+    : professionalProfile ? 'professional' : userProfile?.role || null;
 
   return (
     <AuthContext.Provider

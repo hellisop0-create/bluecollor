@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { Booking } from '../../types/marketplace';
+import { useLocale } from '../../context/LocaleContext';
 
 interface RateExperienceModalProps {
   booking: Booking | null;
@@ -9,6 +10,7 @@ interface RateExperienceModalProps {
 }
 
 export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperienceModalProps) {
+  const { t } = useLocale();
   const [rating, setRating] = useState(5);
   const [hovered, setHovered] = useState(0);
   const [comment, setComment] = useState('');
@@ -44,7 +46,7 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="rate-exp-title" className="text-xl font-bold text-[var(--bc-text-primary)]">
-              Rate Your Experience
+              {t('Rate Your Experience')}
             </h2>
             <p className="text-sm text-[var(--bc-text-secondary)] mt-1">
               {booking.professionalName} · {booking.title}
@@ -53,7 +55,7 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t('Close modal')}
             className="p-2.5 min-w-[40px] min-h-[40px] rounded-xl text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] hover:bg-[var(--bc-bg-elevated)] cursor-pointer flex items-center justify-center"
           >
             <X className="w-4 h-4" />
@@ -63,7 +65,7 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-2">
-              Your Rating
+              {t('Your Rating')}
             </label>
             <div className="flex items-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => {
@@ -94,7 +96,7 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
               htmlFor="review-comment"
               className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5"
             >
-              Written Review (Optional)
+              {t('Written Review (Optional)')}
             </label>
             <textarea
               id="review-comment"
@@ -102,12 +104,12 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
               maxLength={1200}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Share how the work went, punctuality, and quality..."
+              placeholder={t('Share how the work went, punctuality, and quality...')}
               className="bc-input min-h-[110px]"
             />
           </div>
 
-          {error && <p className="text-xs text-[#EF5350]">{error}</p>}
+          {error && <p className="text-xs text-[#EF5350]">{t(error)}</p>}
 
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
@@ -115,14 +117,14 @@ export function RateExperienceModal({ booking, onClose, onSubmit }: RateExperien
               onClick={onClose}
               className="bc-btn-secondary px-4 py-2 min-h-[42px] rounded-xl text-sm font-medium cursor-pointer"
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="bc-btn-primary px-5 py-2 min-h-[42px] rounded-xl disabled:opacity-50 text-sm font-semibold cursor-pointer"
             >
-              {submitting ? 'Submitting...' : 'Submit Review'}
+              {submitting ? t('Submitting...') : t('Submit Review')}
             </button>
           </div>
         </form>

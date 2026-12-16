@@ -9,8 +9,10 @@ import { FRENCH_CITY_PRESETS } from '../config/marketplace';
 import { ProfessionalCard } from '../components/cards/ProfessionalCard';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { useLocale } from '../context/LocaleContext';
 
 export function ExplorePage() {
+  const { t } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialQuery = searchParams.get('q') || '';
@@ -75,24 +77,24 @@ export function ExplorePage() {
 
   const categoryOptions = useMemo(
     () => [
-      { label: 'All Service Categories', value: 'all' },
+      { label: t('All Service Categories'), value: 'all' },
       ...activeCategories.map((cat) => ({
         label: cat.name,
         value: cat.id,
       })),
     ],
-    [activeCategories]
+    [activeCategories, t]
   );
 
   const areaOptions = useMemo(
     () => [
-      { label: 'All French Cities', value: 'all' },
+      { label: t('All French Cities'), value: 'all' },
       ...FRENCH_CITY_PRESETS.map((a) => ({
         label: `${a.name} (${a.postcodePrefix.slice(0, 2)})`,
         value: a.name,
       })),
     ],
-    []
+    [t]
   );
 
   return (
@@ -100,10 +102,10 @@ export function ExplorePage() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-[var(--bc-text-primary)]">
-            Explore Professionals
+            {t('Explore Professionals')}
           </h1>
           <p className="text-xs text-[var(--bc-text-secondary)] mt-0.5">
-            Verified tradespeople sorted by ratings and level
+            {t('Verified tradespeople sorted by ratings and level')}
           </p>
         </div>
         <button
@@ -117,7 +119,7 @@ export function ExplorePage() {
           }}
           className="bc-btn-primary px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Post Job
+          {t('Post Job')}
         </button>
       </div>
 
@@ -129,14 +131,14 @@ export function ExplorePage() {
             type="text"
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
-            placeholder="Search by name, skill, or trade..."
+            placeholder={t('Search by name, skill, or trade...')}
             className="bc-input bc-input-icon"
           />
         </div>
 
         <div className="md:col-span-4">
           <CustomSelect
-            ariaLabel="Filter by category"
+            ariaLabel={t('Filter by category')}
             value={selectedCategory}
             onChange={handleCategoryChange}
             options={categoryOptions}
@@ -145,7 +147,7 @@ export function ExplorePage() {
 
         <div className="md:col-span-3">
           <CustomSelect
-            ariaLabel="Filter by location"
+            ariaLabel={t('Filter by location')}
             value={selectedArea}
             onChange={setSelectedArea}
             options={areaOptions}
@@ -161,7 +163,7 @@ export function ExplorePage() {
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--bc-text-primary)]">
               <ArrowRightLeft className="w-4 h-4 text-[#4DA3FF]" />
               <span>
-                Comparing {compareList.length} Professional{compareList.length > 1 ? 's' : ''}
+                {t('Comparing')} {compareList.length} {t(compareList.length > 1 ? 'Professionals' : 'Professional')}
               </span>
             </div>
             <button
@@ -169,14 +171,14 @@ export function ExplorePage() {
               onClick={() => setCompareList([])}
               className="text-xs text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] cursor-pointer"
             >
-              Clear comparison
+              {t('Clear comparison')}
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--bc-border)] text-[var(--bc-text-secondary)]">
-                  <th className="py-2 pr-4 font-medium">Metric</th>
+                  <th className="py-2 pr-4 font-medium">{t('Metric')}</th>
                   {compareList.map((p) => (
                     <th key={p.id} className="py-2 px-3 font-semibold text-[var(--bc-text-primary)]">
                       <div className="flex items-center justify-between gap-2">
@@ -196,13 +198,13 @@ export function ExplorePage() {
               </thead>
               <tbody className="divide-y divide-[var(--bc-border)] tabular-nums">
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Category</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Category')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3">{p.categoryName}</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Level</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Level')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3 text-[#4DA3FF] font-semibold">
                       Level {p.level}
@@ -210,7 +212,7 @@ export function ExplorePage() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Average Rating</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Average Rating')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3">
                       {p.averageRating > 0 ? `${p.averageRating.toFixed(1)} (${p.reviewCount})` : 'New'}
@@ -218,19 +220,19 @@ export function ExplorePage() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Completed Jobs</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Completed Jobs')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3">{p.completedJobs}</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Satisfied Clients</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Satisfied Clients')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3">{p.satisfiedClients}</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">Experience</td>
+                  <td className="py-2.5 pr-4 text-[var(--bc-text-secondary)]">{t('Experience')}</td>
                   {compareList.map((p) => (
                     <td key={p.id} className="py-2.5 px-3">{p.experienceYears} years</td>
                   ))}
@@ -251,9 +253,9 @@ export function ExplorePage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Search}
-          title="No matching approved professionals"
-          description="Try clearing your search filters or post a job request so nearby tradespeople can respond when approved."
-          actionLabel="Post a Job Request"
+          title={t('No matching approved professionals')}
+          description={t('Try clearing your search filters or post a job request so nearby tradespeople can respond when approved.')}
+          actionLabel={t('Post a Job Request')}
           onAction={() => {
             if (!firebaseUser) {
               openLoginRequiredModal({ type: 'navigate', path: '/customer/post-job' });

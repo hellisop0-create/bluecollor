@@ -8,6 +8,7 @@ import {
   Layers,
   Settings,
   ClipboardList,
+  Handshake,
   Search,
   Check,
   X,
@@ -19,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import {
   adminListBookings,
+  adminListDealOffers,
   adminListJobs,
   adminListLogs,
   adminListProfessionals,
@@ -36,6 +38,7 @@ import {
 import {
   AdminLog,
   Booking,
+  ChatMessage,
   JobRequest,
   LevelUpgradeRequest,
   ProfessionalProfile,
@@ -47,6 +50,7 @@ import {
 import { StatusText } from '../../components/common/StatusText';
 import { CardSkeleton } from '../../components/common/Feedback';
 import { formatCurrency, formatDateTime } from '../../utils/formatters';
+import { useLocale } from '../../context/LocaleContext';
 
 type AdminTab =
   | 'overview'
@@ -54,6 +58,7 @@ type AdminTab =
   | 'promotions'
   | 'customers'
   | 'marketplace'
+  | 'deals'
   | 'settings'
   | 'logs';
 
@@ -62,6 +67,7 @@ export function AdminDashboardPage() {
   const initialTab = (searchParams.get('tab') as AdminTab) || 'overview';
 
   const { firebaseUser } = useAuth();
+  const { t } = useLocale();
   const { categories, settings, refreshMarketplaceConfig } = useMarketplace();
 
   const [tab, setTab] = useState<AdminTab>(initialTab);
@@ -72,6 +78,8 @@ export function AdminDashboardPage() {
   const [jobs, setJobs] = useState<JobRequest[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [dealOffers, setDealOffers] = useState<ChatMessage[]>([]);
+  const [dealOffersLoadError, setDealOffersLoadError] = useState('');
   const [reviews, setReviews] = useState<Review[]>([]);
   const [promotions, setPromotions] = useState<LevelUpgradeRequest[]>([]);
   const [logs, setLogs] = useState<AdminLog[]>([]);
@@ -100,7 +108,7 @@ export function AdminDashboardPage() {
   useEffect(() => {
     const paramTab = searchParams.get('tab') as AdminTab;
     if (
-      ['overview', 'professionals', 'promotions', 'customers', 'marketplace', 'settings', 'logs'].includes(
+      ['overview', 'professionals', 'promotions', 'customers', 'marketplace', 'deals', 'settings', 'logs'].includes(
         paramTab
       )
     ) {
@@ -110,13 +118,20 @@ export function AdminDashboardPage() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
+    setDealOffersLoadError('');
     try {
-      const [u, p, j, q, b, r, pr, l] = await Promise.all([
+      const [u, p, j, q, b, d, r, pr, l] = await Promise.all([
         adminListUsers().catch(() => []),
         adminListProfessionals().catch(() => []),
         adminListJobs().catch(() => []),
         adminListQuotes().catch(() => []),
         adminListBookings().catch(() => []),
+        adminListDealOffers().catch((error: unknown) => {
+          setDealOffersLoadError(
+            error instanceof Error ? error.message : 'Could not load deal offers.'
+          );
+          return [];
+        }),
         adminListReviews().catch(() => []),
         adminListPromotionRequests().catch(() => []),
         adminListLogs().catch(() => []),
@@ -126,6 +141,7 @@ export function AdminDashboardPage() {
       setJobs(j);
       setQuotes(q);
       setBookings(b);
+      setDealOffers(d);
       setReviews(r);
       setPromotions(pr);
       setLogs(l);
@@ -259,6 +275,7 @@ export function AdminDashboardPage() {
     { id: 'promotions', label: 'Promotions', icon: Award },
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'marketplace', label: 'Marketplace', icon: Layers },
+    { id: 'deals', label: 'Deal Offers', icon: Handshake },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'logs', label: 'Audit Logs', icon: ClipboardList },
   ];
@@ -308,7 +325,7 @@ export function AdminDashboardPage() {
         {/* Sidebar Navigation */}
         <aside className="lg:col-span-3 bc-surface-elevated rounded-2xl p-3 space-y-1 bc-blue-glow">
           <div className="px-3 py-3 border-b border-[var(--bc-border)] mb-2">
-            <p className="text-[11px] font-semibold text-[#8CC8FF]">Blue Collor Operations</p>
+            <p className="text-[11px] font-semibold text-[#8CC8FF]">{t('Blue Collor Operations')}</p>
             <h1 className="text-base font-bold text-[var(--bc-text-primary)] mt-0.5">
               Admin Console
             </h1>
@@ -330,7 +347,7 @@ export function AdminDashboardPage() {
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </button>
               );
             })}
@@ -763,6 +780,47 @@ export function AdminDashboardPage() {
                   </div>
                 </div>
               </div>
+            </section>
+          ) : tab === 'deals' ? (
+            <section className="bc-surface min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6 space-y-4">
+              <div>
+                <h2 className="text-xl font-bold text-[var(--bc-text-primary)]">{t('Chat Deal Offers')}</h2>
+                <p className="text-xs text-[var(--bc-text-secondary)] mt-1">{t('Offers sent between customers and professionals. Up to 500 most recent offers are shown.')}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-lg bg-[#00B96B]/10 px-3 py-2 font-semibold text-[#00B96B]">
+                    {t('Accepted deals:')} {dealOffers.filter((offer) => offer.offerStatus === 'accepted').length}
+                  </span>
+                  <span className="rounded-lg bg-[var(--bc-bg-elevated)] px-3 py-2 font-semibold text-[var(--bc-text-secondary)]">
+                    {t('Total offers:')} {dealOffers.length}
+                  </span>
+                </div>
+              </div>
+              {dealOffersLoadError ? (
+                <p className="rounded-xl bg-[#EF5350]/10 px-4 py-3 text-sm text-[#EF5350]">
+                  Deal offers could not be loaded: {dealOffersLoadError}
+                </p>
+              ) : dealOffers.length === 0 ? (
+                <p className="py-5 text-sm text-[var(--bc-text-secondary)]">{t('No chat price offers yet.')}</p>
+              ) : (
+                <div className="divide-y divide-[var(--bc-border)]">
+                  {dealOffers.map((offer) => (
+                    <div key={`${offer.conversationId}-${offer.id}`} className="min-w-0 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold text-[var(--bc-text-primary)]">
+                          {offer.offerCustomerName || 'Customer'} <span className="text-[var(--bc-text-secondary)]">↔</span> {offer.offerProfessionalName || 'Professional'}
+                        </p>
+                        <p className="break-words text-xs text-[var(--bc-text-secondary)] mt-1">
+                          {offer.senderName} offered {formatCurrency(offer.offerAmount || 0)} · {formatDateTime(offer.createdAt)}
+                        </p>
+                        <p className="mt-1 break-all text-[11px] text-[var(--bc-text-secondary)]">Conversation: {offer.conversationId}</p>
+                      </div>
+                      <span className={`shrink-0 self-start sm:self-auto rounded-full px-3 py-1.5 text-xs font-semibold ${offer.offerStatus === 'accepted' ? 'bg-[#00B96B]/10 text-[#00B96B]' : offer.offerStatus === 'rejected' ? 'bg-[#EF5350]/10 text-[#EF5350]' : 'bg-[#F5B942]/10 text-[#F5B942]'}`}>
+                        {offer.offerStatus || 'pending'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           ) : tab === 'settings' ? (
             <form onSubmit={handleSaveSettings} className="bc-surface rounded-2xl p-6 space-y-5">

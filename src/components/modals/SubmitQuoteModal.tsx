@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { JobRequest } from '../../types/marketplace';
 
 import { formatCurrency } from '../../utils/formatters';
+import { useLocale } from '../../context/LocaleContext';
 
 interface SubmitQuoteModalProps {
   job: JobRequest | null;
@@ -11,6 +12,7 @@ interface SubmitQuoteModalProps {
 }
 
 export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalProps) {
+  const { t } = useLocale();
   const [price, setPrice] = useState('');
   const [duration, setDuration] = useState('2-3 hours');
   const [description, setDescription] = useState('');
@@ -61,7 +63,7 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="quote-modal-title" className="text-xl font-bold text-[var(--bc-text-primary)]">
-              Submit Quote
+              {t('Submit Quote')}
             </h2>
             <p className="text-sm text-[#8CC8FF] mt-1">
               {job.title} · {job.approximateLocation}
@@ -70,7 +72,7 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="p-2.5 min-w-[40px] min-h-[40px] rounded-xl text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] hover:bg-[var(--bc-bg-elevated)] cursor-pointer flex items-center justify-center"
           >
             <X className="w-4 h-4" />
@@ -81,7 +83,7 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Quote Price (€ EUR)
+                {t('Quote Price (EUR)')}
               </label>
               <input
                 type="number"
@@ -95,13 +97,13 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
               />
               {parsedPrice > 0 && (
                 <p className="text-[11px] text-[var(--bc-text-secondary)] mt-1 tabular-nums">
-                  Customer sees: {formatCurrency(parsedPrice)}
+                  {t('Customer sees:')} {formatCurrency(parsedPrice)}
                 </p>
               )}
             </div>
             <div>
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-                Estimated Duration
+                {t('Estimated Duration')}
               </label>
               <input
                 type="text"
@@ -109,7 +111,7 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
                 maxLength={80}
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                placeholder="2-3 hours"
+                placeholder={t('2-3 hours')}
                 className="bc-input"
               />
             </div>
@@ -117,7 +119,7 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
 
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
-              Scope & Materials Breakdown
+              {t('Scope & Materials Breakdown')}
             </label>
             <textarea
               rows={4}
@@ -125,12 +127,12 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
               maxLength={1500}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Outline labor, parts included, and warranty coverage..."
+              placeholder={t('Outline labor, parts included, and warranty coverage...')}
               className="bc-input min-h-[110px]"
             />
           </div>
 
-          {error && <p className="text-xs text-[#EF5350]">{error}</p>}
+          {error && <p className="text-xs text-[#EF5350]">{t(error)}</p>}
 
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
@@ -138,14 +140,14 @@ export function SubmitQuoteModal({ job, onClose, onSubmit }: SubmitQuoteModalPro
               onClick={onClose}
               className="bc-btn-secondary px-4 py-2 min-h-[42px] rounded-xl text-sm font-medium cursor-pointer"
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="bc-btn-primary px-5 py-2 min-h-[42px] rounded-xl disabled:opacity-50 text-sm font-semibold cursor-pointer"
             >
-              {submitting ? 'Sending...' : 'Send Quote'}
+              {submitting ? t('Sending...') : t('Send Quote')}
             </button>
           </div>
         </form>

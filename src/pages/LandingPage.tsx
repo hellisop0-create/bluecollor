@@ -14,8 +14,10 @@ import { JobFeedCard } from '../components/cards/JobFeedCard';
 import { SubmitQuoteModal } from '../components/modals/SubmitQuoteModal';
 import { CustomerProfileModal } from '../components/modals/CustomerProfileModal';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
+import { useLocale } from '../context/LocaleContext';
 
 export function LandingPage() {
+  const { t } = useLocale();
   const { firebaseUser, userProfile, professionalProfile } = useAuth();
   const { categories, openChatWithParticipant, openLoginRequiredModal } = useMarketplace();
   const navigate = useNavigate();
@@ -153,14 +155,14 @@ export function LandingPage() {
         <div className="max-w-2xl space-y-4">
           <span className="bc-badge-verified">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--bc-success)]" />
-            Trusted local professionals
+            {t('Trusted local professionals')}
           </span>
           <div className="space-y-2.5">
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em] leading-tight">
-              Home projects, handled by the right pros.
+              {t('Home projects, handled by the right pros.')}
             </h1>
             <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--bc-text-secondary)]">
-              Find trusted professionals, compare quotes, and get your next project moving.
+              {t('Find trusted professionals, compare quotes, and get your next project moving.')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 pt-1">
@@ -168,7 +170,7 @@ export function LandingPage() {
               to="/explore"
               className="bc-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
             >
-              Explore services
+              {t('Explore services')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <button
@@ -177,7 +179,7 @@ export function LandingPage() {
               className="bc-btn-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Post a job
+              {t('Post a job')}
             </button>
           </div>
         </div>
@@ -194,15 +196,15 @@ export function LandingPage() {
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search services or jobs..."
-            aria-label="Search services or jobs"
+            placeholder={t('Search services or jobs...')}
+            aria-label={t('Search services or jobs')}
             className="bc-input bc-input-icon pr-10 bg-[var(--bc-bg-secondary)]"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
-              aria-label="Clear search"
+              aria-label={t('Clear search')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[var(--bc-text-secondary)] hover:text-[var(--bc-text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -212,7 +214,7 @@ export function LandingPage() {
 
         {matchingCategories.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 px-1">
-            <span className="text-xs text-[var(--bc-text-secondary)]">Services:</span>
+            <span className="text-xs text-[var(--bc-text-secondary)]">{t('Services')}</span>
             {matchingCategories.map((cat) => (
               <Link
                 key={cat.id}
@@ -232,20 +234,20 @@ export function LandingPage() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--bc-text-secondary)]">
-                Find your specialist
+                {t('Find your specialist')}
               </p>
               <h2
                 id="featured-services-heading"
                 className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight"
               >
-                Popular services
+                {t('Popular services')}
               </h2>
             </div>
             <Link
               to="/explore"
               className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-[var(--bc-text-secondary)] transition-colors hover:text-[var(--bc-text-primary)]"
             >
-              See all
+              {t('See all')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -284,15 +286,15 @@ export function LandingPage() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--bc-text-secondary)]">
-              Marketplace
+              {t('Marketplace')}
             </p>
             <h2 className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight">
-              Latest job requests
+              {t('Latest job requests')}
             </h2>
           </div>
           {!loading && (
             <span className="font-mono-tabular text-xs text-[var(--bc-text-secondary)]">
-              {filteredJobs.length} open
+              {filteredJobs.length} {t('open')}
             </span>
           )}
         </div>
@@ -301,13 +303,13 @@ export function LandingPage() {
         ) : filteredJobs.length === 0 ? (
           <EmptyState
             icon={Briefcase}
-            title={normalizedQuery ? 'No matching jobs found' : 'No open jobs posted yet'}
+            title={normalizedQuery ? t('No matching jobs found') : t('No open jobs posted yet')}
             description={
               normalizedQuery
                 ? `No open jobs matched "${searchTerm.trim()}". Try another trade or explore local pros.`
-                : 'Client service requests will appear here as soon as they are posted.'
+                : t('Client service requests will appear here as soon as they are posted.')
             }
-            actionLabel={normalizedQuery ? 'Clear Search' : 'Post a Job'}
+            actionLabel={normalizedQuery ? t('Clear Search') : t('Post a Job')}
             onAction={
               normalizedQuery
                 ? () => setSearchTerm('')

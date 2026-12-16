@@ -1,10 +1,12 @@
-import React from 'react';
+
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandWordmark } from '../common/Logo';
 import { MobileBottomNav } from '../navigation/MobileBottomNav';
 import { FloatingChatButton } from '../navigation/FloatingChatButton';
 import { DesktopChatDock } from '../chat/DesktopChatDock';
 import { LoginRequiredModal } from '../modals/LoginRequiredModal';
+import { useLocale } from '../../context/LocaleContext';
 
 export function AppShell({
   children,
@@ -12,13 +14,111 @@ export function AppShell({
   children: React.ReactNode;
   hideFooter?: boolean;
 }) {
+  const { language, setLanguage, t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const languages = [
+    { value: 'en', label: 'English' },
+    { value: 'fr', label: 'Français' },
+  ];
+
+  const selectedLanguage =
+    languages.find((item) => item.value === language) || languages[0];
+
   return (
     <div className="min-h-screen flex flex-col bc-app-bg text-[var(--bc-text-primary)]">
-      {/* Minimal top-left logo only — no traditional header, nav links, or top-right actions */}
-      <div className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 pt-3 safe-top">
-        <Link to="/" aria-label="Blue Collor Home" className="inline-flex items-center">
+      <div className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 pt-3 safe-top flex items-center justify-between">
+        <Link
+          to="/"
+          aria-label={t('Blue Collor Home')}
+          className="inline-flex items-center"
+        >
           <BrandWordmark size="sm" />
         </Link>
+
+        <div className="relative w-[145px]" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setOpen((previous) => !previous)}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            className="bc-dropdown-trigger"
+          >
+            <span>{selectedLanguage.label}</span>
+
+            <svg
+              className={`bc-dropdown-chevron w-4 h-4 ${
+                open ? 'rotate-180' : ''
+              }`}
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="m5 7.5 5 5 5-5" />
+            </svg>
+          </button>
+
+          {open && (
+            <div
+              className="bc-dropdown-menu"
+              role="listbox"
+              aria-label="Select language"
+            >
+              {languages.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  role="option"
+                  aria-selected={language === item.value}
+                  onClick={() => {
+                    setLanguage(item.value as 'en' | 'fr');
+                    setOpen(false);
+                  }}
+                  className="bc-dropdown-option"
+                >
+                  <span>{item.label}</span>
+
+                  {language === item.value && (
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="m4 10 4 4 8-8" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <main className="flex-1 pb-24">{children}</main>

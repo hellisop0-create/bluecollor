@@ -201,8 +201,27 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       professionalPhoto?: string;
       jobId?: string;
     }) => {
-      if (!firebaseUser?.uid) return null;
-      const conv = await ensureConversation(params);
+      const currentUid = firebaseUser?.uid;
+      if (!currentUid) return null;
+
+      const customerId = (params.customerId || '').trim();
+      const professionalId = (params.professionalId || '').trim();
+
+      if (currentUid !== customerId && currentUid !== professionalId) {
+        console.error('openChatWithParticipant UID mismatch:', {
+          currentUid,
+          customerId,
+          professionalId,
+          params,
+        });
+        return null;
+      }
+
+      const conv = await ensureConversation({
+        ...params,
+        customerId,
+        professionalId,
+      });
       openExistingConversation(conv.id);
       return conv;
     },
