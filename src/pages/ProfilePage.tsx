@@ -20,6 +20,8 @@ import { requestPushPermissionAndToken } from '../services/notifications/notific
 import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../config/marketplace';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { CustomSelect } from '../components/common/CustomSelect';
+import { FrenchLocationSelect } from '../components/common/FrenchLocationSelect';
+import { FrenchLocation } from '../utils/frenchLocations';
 import { formatRelativeTime } from '../utils/formatters';
 import { requestBrowserLocation } from '../utils/geolocation';
 import { isValidFrenchPhoneNumber, isValidFrenchPostalCode } from '../utils/validation';
@@ -74,6 +76,11 @@ export function ProfilePage() {
     }
   };
 
+  const handleSelectLocation = (selected: FrenchLocation) => {
+    setLocation(selected.name);
+    const preset = FRENCH_CITY_PRESETS.find((item) => item.name === selected.name);
+    setPostcode(preset?.postcodePrefix || '');
+  };
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
@@ -278,19 +285,13 @@ export function ProfilePage() {
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
               {t('City (France)')}
             </label>
-            <input
-              type="text"
-              list="profile-fr-cities"
+              <FrenchLocationSelect
               value={location}
-              onChange={(e) => handleCityInput(e.target.value)}
+              onChange={handleCityInput}
+              onSelect={handleSelectLocation}
+              ariaLabel={t('City (France)')}
               placeholder={t('e.g., Paris, Lyon, Marseille')}
-              className="bc-input"
             />
-            <datalist id="profile-fr-cities">
-              {FRENCH_CITY_PRESETS.map((c) => (
-                <option key={c.name} value={c.name} />
-              ))}
-            </datalist>
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">

@@ -32,6 +32,8 @@ import { ResilientImage } from '../../components/common/ResilientImage';
 import { LevelText, StatusText } from '../../components/common/StatusText';
 import { CardSkeleton, EmptyState } from '../../components/common/Feedback';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import { FrenchLocationSelect } from '../../components/common/FrenchLocationSelect';
+import { FrenchLocation } from '../../utils/frenchLocations';
 import { formatCurrency, formatRelativeTime } from '../../utils/formatters';
 import { resolveCityCoordinates } from '../../utils/geolocation';
 import { isValidFrenchPostalCode } from '../../utils/validation';
@@ -80,6 +82,9 @@ export function ProfessionalDashboardPage({
   const [serviceArea, setServiceArea] = useState(
     professionalProfile?.serviceArea || userProfile?.location || ''
   );
+  const [serviceAreaCoords, setServiceAreaCoords] = useState<{ lat: number; lng: number } | null>(
+    professionalProfile ? { lat: professionalProfile.lat, lng: professionalProfile.lng } : null
+  );
   const [postcode, setPostcode] = useState(
     professionalProfile?.postcode || userProfile?.postcode || ''
   );
@@ -108,6 +113,7 @@ export function ProfessionalDashboardPage({
       setCategoryId(professionalProfile.categoryId);
       setExperienceYears(String(professionalProfile.experienceYears));
       setServiceArea(professionalProfile.serviceArea);
+      setServiceAreaCoords({ lat: professionalProfile.lat, lng: professionalProfile.lng });
       setPostcode(professionalProfile.postcode || '');
       setSkillsText(professionalProfile.skills.join(', '));
       setQualificationsText(professionalProfile.qualifications.join(', '));
@@ -151,6 +157,13 @@ export function ProfessionalDashboardPage({
     void loadWorkspace();
   }, [loadWorkspace]);
 
+  const handleSelectServiceLocation = (location: FrenchLocation) => {
+    setServiceArea(location.name);
+    setServiceAreaCoords({ lat: location.lat, lng: location.lng });
+    const preset = FRENCH_CITY_PRESETS.find((item) => item.name === location.name);
+    setPostcode(preset?.postcodePrefix || '');
+  };
+
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) return;
@@ -185,7 +198,7 @@ export function ProfessionalDashboardPage({
 
       const cat = activeCategories.find((c) => c.id === categoryId) || activeCategories[0];
       const resolved =
-        resolveCityCoordinates(serviceArea, postcode) || FRENCH_CITY_PRESETS[0];
+        serviceAreaCoords || resolveCityCoordinates(serviceArea, postcode) || FRENCH_CITY_PRESETS[0];
 
       await submitProfessionalApplication({
         userId: firebaseUser.uid,
@@ -308,20 +321,14 @@ export function ProfessionalDashboardPage({
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1.5">
                 Primary City (France)
               </label>
-              <input
-                type="text"
-                required
-                list="pro-dash-cities-1"
+              <FrenchLocationSelect
                 value={serviceArea}
-                onChange={(e) => setServiceArea(e.target.value)}
+                onChange={(value) => { setServiceArea(value); setServiceAreaCoords(null); }}
+                onSelect={handleSelectServiceLocation}
+                ariaLabel={t('Primary City (France)')}
                 placeholder={t('e.g., Paris, Lyon')}
-                className="bc-input"
+                required
               />
-              <datalist id="pro-dash-cities-1">
-                {FRENCH_CITY_PRESETS.map((a) => (
-                  <option key={a.name} value={a.name} />
-                ))}
-              </datalist>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

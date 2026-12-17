@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Upload,
-  MapPin,
   Lock,
   CheckCircle2,
   AlertCircle,
@@ -16,6 +15,8 @@ import { uploadFileToStorage } from '../../services/firebase/storage';
 import { createNotification } from '../../services/notifications/notificationService';
 import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../../config/marketplace';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import { FrenchLocationSelect } from '../../components/common/FrenchLocationSelect';
+import { FrenchLocation } from '../../utils/frenchLocations';
 import { requestBrowserLocation, resolveCityCoordinates } from '../../utils/geolocation';
 import { isValidFrenchPostalCode, VALIDATION_LIMITS } from '../../utils/validation';
 import { useLocale } from '../../context/LocaleContext';
@@ -98,6 +99,7 @@ export function PostJobPage() {
 
   const handleCityInput = (val: string) => {
     setCity(val);
+    setCoords(null);
     const match = FRENCH_CITY_PRESETS.find((c) => c.name.toLowerCase() === val.trim().toLowerCase());
     if (match) {
       if (!postcode.trim()) setPostcode(match.postcodePrefix);
@@ -105,6 +107,14 @@ export function PostJobPage() {
     }
   };
 
+  const handleSelectLocation = (location: FrenchLocation) => {
+    setCity(location.name);
+    setCoords({ lat: location.lat, lng: location.lng });
+    const preset = FRENCH_CITY_PRESETS.find((item) => item.name === location.name);
+    if (city.trim().toLocaleLowerCase('fr') !== location.name.toLocaleLowerCase('fr')) {
+      setPostcode(preset?.postcodePrefix || '');
+    }
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) {
@@ -308,23 +318,14 @@ export function PostJobPage() {
               <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
                 {t('City')}
               </label>
-              <div className="relative">
-                <MapPin className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
-                <input
-                  type="text"
-                  required
-                  list="postjob-fr-cities"
-                  value={city}
-                  onChange={(e) => handleCityInput(e.target.value)}
-                  placeholder={t('Paris, Lyon...')}
-                  className="bc-input bc-input-icon"
-                />
-                <datalist id="postjob-fr-cities">
-                  {FRENCH_CITY_PRESETS.map((a) => (
-                    <option key={a.name} value={a.name} />
-                  ))}
-                </datalist>
-              </div>
+              <FrenchLocationSelect
+                value={city}
+                onChange={handleCityInput}
+                onSelect={handleSelectLocation}
+                ariaLabel={t('City')}
+                placeholder={t('Paris, Lyon...')}
+                required
+              />
             </div>
 
             <div>

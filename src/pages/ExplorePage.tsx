@@ -5,7 +5,7 @@ import { listApprovedProfessionals } from '../services/professionals/professiona
 import { ProfessionalProfile } from '../types/marketplace';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
-import { FRENCH_CITY_PRESETS } from '../config/marketplace';
+import { FRENCH_LOCATIONS } from '../utils/frenchLocations';
 import { ProfessionalCard } from '../components/cards/ProfessionalCard';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
 import { CustomSelect } from '../components/common/CustomSelect';
@@ -89,9 +89,9 @@ export function ExplorePage() {
   const areaOptions = useMemo(
     () => [
       { label: t('All French Cities'), value: 'all' },
-      ...FRENCH_CITY_PRESETS.map((a) => ({
-        label: `${a.name} (${a.postcodePrefix.slice(0, 2)})`,
-        value: a.name,
+      ...FRENCH_LOCATIONS.filter((location, index, all) => all.findIndex((item) => item.name === location.name) === index).map((location) => ({
+        label: `${location.name} - ${location.region}`,
+        value: location.name,
       })),
     ],
     [t]
@@ -151,6 +151,9 @@ export function ExplorePage() {
             value={selectedArea}
             onChange={setSelectedArea}
             options={areaOptions}
+            searchable
+            searchPlaceholder={t('Search French cities...')}
+            noResultsText={t('No locations found')}
             icon={<MapPin className="w-4 h-4" />}
           />
         </div>

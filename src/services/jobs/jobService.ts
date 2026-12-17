@@ -131,10 +131,12 @@ export async function listCustomerJobs(customerId: string): Promise<JobRequest[]
       limit(30)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<JobRequest, 'id'>),
-    }));
+    return snap.docs
+      .map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<JobRequest, 'id'>),
+      }))
+      .filter((job) => job.status !== 'cancelled');
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }

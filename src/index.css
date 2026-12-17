@@ -245,8 +245,23 @@
 
 .bc-input:focus {
   outline: none;
-  border-color: var(--bc-blue-primary);
-  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.12);
+  border-color: var(--bc-blue-bright);
+  background-color: var(--bc-bg-card);
+  box-shadow:
+    0 0 0 3px rgba(38, 132, 255, 0.14),
+    inset 0 0 0 1px rgba(77, 163, 255, 0.08);
+}
+
+/* Keep keyboard focus clear and consistent across clickable controls. */
+:where(button, a, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid rgba(77, 163, 255, 0.85);
+  outline-offset: 3px;
+}
+
+.bc-surface:focus-within,
+.bc-service-card:focus-within {
+  border-color: rgba(77, 163, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.08);
 }
 
 .bc-input-icon {
@@ -309,7 +324,7 @@ select:focus,
 select.bc-input:focus {
   outline: none !important;
   border-color: var(--bc-blue-primary) !important;
-  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.13) !important;
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.14), inset 0 0 0 1px rgba(77, 163, 255, 0.08) !important;
 }
 
 select:disabled {
@@ -372,7 +387,7 @@ select option {
 .bc-dropdown-trigger:focus-visible {
   outline: none;
   border-color: var(--bc-blue-primary);
-  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.13);
+  box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.14), inset 0 0 0 1px rgba(77, 163, 255, 0.08);
 }
 
 .bc-dropdown-chevron {

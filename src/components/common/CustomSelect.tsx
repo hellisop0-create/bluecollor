@@ -14,6 +14,9 @@ interface CustomSelectProps {
   className?: string;
   ariaLabel?: string;
   icon?: React.ReactNode;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  noResultsText?: string;
 }
 
 export const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -25,11 +28,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   className = '',
   ariaLabel,
   icon,
+  searchable = false,
+  searchPlaceholder = 'Search options...',
+  noResultsText = 'No options found.',
 }) => {
   const [open, setOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
+  const normalizeSearch = (text: string) => text.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const filteredOptions = searchable && searchText.trim()
+    ? options.filter((option) => normalizeSearch(option.label).includes(normalizeSearch(searchText.trim())))
+    : options;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -38,11 +49,15 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         !containerRef.current.contains(event.target as Node)
       ) {
         setOpen(false);
+        setSearchText('');
       }
     };
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        setSearchText('');
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -101,8 +116,23 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       </button>
 
       {open && !disabled && (
-        <div className="bc-dropdown-menu" role="listbox">
-          {options.map((option) => {
+        <div className="bc-dropdown-menu">
+          {searchable && (
+            <input
+              type="search"
+              autoFocus
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              onClick={(event) => event.stopPropagation()}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="bc-input mb-1.5 min-h-10"
+            />
+          )}
+          <div role="listbox">
+            {filteredOptions.length === 0 ? (
+              <p className="px-3 py-2 text-xs text-[var(--bc-text-secondary)]">{noResultsText}</p>
+            ) : filteredOptions.map((option) => {
             const isSelected = option.value === value;
             return (
               <button
@@ -112,6 +142,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 aria-selected={isSelected}
                 onClick={() => {
                   onChange(option.value);
+                  setSearchText('');
                   setOpen(false);
                 }}
                 className="bc-dropdown-option"
@@ -133,7 +164,8 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 )}
               </button>
             );
-          })}
+            })}
+          </div>
         </div>
       )}
     </div>

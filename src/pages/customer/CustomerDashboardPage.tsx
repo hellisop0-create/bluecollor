@@ -10,22 +10,22 @@ import {
   Check,
   X,
   AlertCircle,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
-import { listCustomerJobs } from '../../services/jobs/jobService';
+import { listCustomerJobs, updateJobStatus } from '../../services/jobs/jobService';
 import { listCustomerQuotes, updateQuoteStatus } from '../../services/quotes/quoteService';
 import {
   createBookingFromQuote,
   listBookingsForUser,
   updateBookingStatus,
 } from '../../services/bookings/bookingService';
-import { listApprovedProfessionals } from '../../services/professionals/professionalService';
 import { submitBookingReview } from '../../services/reviews/reviewService';
 import { createNotification } from '../../services/notifications/notificationService';
-import { Booking, JobRequest, ProfessionalProfile, Quote } from '../../types/marketplace';
+import { Booking, JobRequest, Quote } from '../../types/marketplace';
 import { StatusText, LevelText } from '../../components/common/StatusText';
-import { ProfessionalCard } from '../../components/cards/ProfessionalCard';
 import { CardSkeleton, EmptyState } from '../../components/common/Feedback';
 import { ConfirmBookingModal } from '../../components/modals/ConfirmBookingModal';
 import { RateExperienceModal } from '../../components/modals/RateExperienceModal';
@@ -48,27 +48,26 @@ export function CustomerDashboardPage() {
   const [jobs, setJobs] = useState<JobRequest[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [nearbyPros, setNearbyPros] = useState<ProfessionalProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [bookingQuote, setBookingQuote] = useState<Quote | null>(null);
   const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [removingJobId, setRemovingJobId] = useState<string | null>(null);
+  const [pendingActionId, setPendingActionId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     if (!firebaseUser?.uid) return;
     setLoading(true);
     try {
-      const [myJobs, myQuotes, myBookings, pros] = await Promise.all([
+      const [myJobs, myQuotes, myBookings] = await Promise.all([
         listCustomerJobs(firebaseUser.uid).catch(() => []),
         listCustomerQuotes(firebaseUser.uid).catch(() => []),
         listBookingsForUser(firebaseUser.uid, 'customerId').catch(() => []),
-        listApprovedProfessionals({ limitCount: 6 }).catch(() => []),
       ]);
       setJobs(myJobs);
       setQuotes(myQuotes);
       setBookings(myBookings);
-      setNearbyPros(pros);
     } finally {
       setLoading(false);
     }
@@ -78,17 +77,54 @@ export function CustomerDashboardPage() {
     void loadData();
   }, [loadData]);
 
+  const handleRemoveJob = async (job: JobRequest) => {
+    if (!firebaseUser || !['open', 'quoted'].includes(job.status)) return;
+    if (!window.confirm(t('Confirm remove job'))) return;
+
+    setRemovingJobId(job.id);
+    try {
+      await updateJobStatus(job.id, 'cancelled');
+      setJobs((current) => current.filter((item) => item.id !== job.id));
+      setQuotes((current) => current.filter((quote) => quote.jobId !== job.id));
+      setFeedback(t('Job removed'));
+    } catch {
+      setFeedback(t('Could not remove job'));
+    } finally {
+      setRemovingJobId(null);
+    }
+  };
+  const handleOpenChat = async (
+    actionId: string,
+    params: Parameters<typeof openChatWithParticipant>[0]
+  ) => {
+    setPendingActionId(actionId);
+    try {
+      await openChatWithParticipant(params);
+    } catch {
+      setFeedback(t('Could not complete action'));
+    } finally {
+      setPendingActionId(null);
+    }
+  };
   const handleDeclineQuote = async (quote: Quote) => {
-    await updateQuoteStatus(quote.id, 'declined');
-    await createNotification({
-      userId: quote.professionalId,
-      type: 'quote_declined',
-      title: 'Quote Declined',
-      body: `Your quote for "${quote.jobTitle}" was declined by the customer.`,
-      link: '/professional',
-    });
-    setFeedback('Quote declined.');
-    await loadData();
+    const actionId = `decline-${quote.id}`;
+    setPendingActionId(actionId);
+    try {
+      await updateQuoteStatus(quote.id, 'declined');
+      await createNotification({
+        userId: quote.professionalId,
+        type: 'quote_declined',
+        title: 'Quote Declined',
+        body: `Your quote for "${quote.jobTitle}" was declined by the customer.`,
+        link: '/professional',
+      });
+      setFeedback('Quote declined.');
+      await loadData();
+    } catch {
+      setFeedback(t('Could not complete action'));
+    } finally {
+      setPendingActionId(null);
+    }
   };
 
   const handleConfirmBooking = async (appointmentDate: string) => {
@@ -113,16 +149,24 @@ export function CustomerDashboardPage() {
   };
 
   const handleMarkCompleted = async (booking: Booking) => {
-    await updateBookingStatus(booking.id, 'completed', booking.jobId);
-    await createNotification({
-      userId: booking.professionalId,
-      type: 'booking_completed',
-      title: 'Job Marked Completed',
-      body: `"${booking.title}" was marked completed by ${booking.customerName}.`,
-      link: '/professional/bookings',
-    });
-    await loadData();
-    setReviewBooking({ ...booking, status: 'completed' });
+    const actionId = `complete-${booking.id}`;
+    setPendingActionId(actionId);
+    try {
+      await updateBookingStatus(booking.id, 'completed', booking.jobId);
+      await createNotification({
+        userId: booking.professionalId,
+        type: 'booking_completed',
+        title: 'Job Marked Completed',
+        body: `"${booking.title}" was marked completed by ${booking.customerName}.`,
+        link: '/professional/bookings',
+      });
+      await loadData();
+      setReviewBooking({ ...booking, status: 'completed' });
+    } catch {
+      setFeedback(t('Could not complete action'));
+    } finally {
+      setPendingActionId(null);
+    }
   };
 
   const handleSubmitReview = async (rating: number, comment: string) => {
@@ -271,7 +315,26 @@ export function CustomerDashboardPage() {
                             {formatRelativeTime(job.createdAt)}
                           </p>
                         </div>
-                        <StatusText status={job.status} />
+                        <div className="flex items-center gap-2">
+                          {(job.status === 'open' || job.status === 'quoted') && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveJob(job)}
+                              disabled={removingJobId === job.id}
+                              aria-label={`${t('Remove job')}: ${job.title}`}
+                              title={t('Remove job')}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EF5350]/35 px-2.5 py-2 text-xs font-medium text-[#EF5350] transition-colors hover:border-[#EF5350]/60 hover:bg-[#EF5350]/10 disabled:cursor-wait disabled:opacity-50"
+                            >
+                              {removingJobId === job.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
+                              <span>{removingJobId === job.id ? t('Removing...') : t('Remove job')}</span>
+                            </button>
+                          )}
+                          <StatusText status={job.status} />
+                        </div>
                       </div>
                       <p className="text-sm text-[var(--bc-text-secondary)] line-clamp-2 leading-relaxed">
                         {job.description}
@@ -309,7 +372,7 @@ export function CustomerDashboardPage() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      void openChatWithParticipant({
+                                      void handleOpenChat(`quote-chat-${quote.id}`, {
                                         customerId: firebaseUser!.uid,
                                         customerName: userProfile?.fullName || 'Customer',
                                         customerPhoto: userProfile?.photoUrl || '',
@@ -319,10 +382,15 @@ export function CustomerDashboardPage() {
                                         jobId: job.id,
                                       })
                                     }
-                                    className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium cursor-pointer"
+                                    disabled={pendingActionId === `quote-chat-${quote.id}`}
+                                    className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium disabled:opacity-50 cursor-pointer"
                                   >
-                                    <MessageSquare className="w-3.5 h-3.5 text-[#4DA3FF]" />
-                                    <span>{t('Chat')}</span>
+                                    {pendingActionId === `quote-chat-${quote.id}` ? (
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                      <MessageSquare className="w-3.5 h-3.5 text-[#4DA3FF]" />
+                                    )}
+                                    <span>{pendingActionId === `quote-chat-${quote.id}` ? t('Opening chat...') : t('Chat')}</span>
                                   </button>
                                   {quote.status === 'pending' && (
                                     <>
@@ -337,10 +405,15 @@ export function CustomerDashboardPage() {
                                       <button
                                         type="button"
                                         onClick={() => void handleDeclineQuote(quote)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-[var(--bc-border)] text-xs font-medium text-[#EF5350] hover:bg-[#EF5350]/10 cursor-pointer"
+                                        disabled={pendingActionId === `decline-${quote.id}`}
+                                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-[var(--bc-border)] text-xs font-medium text-[#EF5350] hover:bg-[#EF5350]/10 disabled:opacity-50 cursor-pointer"
                                       >
-                                        <X className="w-3.5 h-3.5" />
-                                        <span>{t('Decline')}</span>
+                                        {pendingActionId === `decline-${quote.id}` ? (
+                                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        ) : (
+                                          <X className="w-3.5 h-3.5" />
+                                        )}
+                                        <span>{pendingActionId === `decline-${quote.id}` ? t('Declining...') : t('Decline')}</span>
                                       </button>
                                     </>
                                   )}
@@ -412,7 +485,7 @@ export function CustomerDashboardPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            void openChatWithParticipant({
+                            void handleOpenChat(`booking-chat-${b.id}`, {
                               customerId: b.customerId,
                               customerName: b.customerName,
                               professionalId: b.professionalId,
@@ -420,18 +493,14 @@ export function CustomerDashboardPage() {
                               jobId: b.jobId,
                             })
                           }
-                          className="bc-btn-secondary px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium cursor-pointer"
+                          disabled={pendingActionId === `booking-chat-${b.id}`}
+                          className="bc-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-medium disabled:opacity-50 cursor-pointer"
                         >
-                          Open Chat
+                          {pendingActionId === `booking-chat-${b.id}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                          {pendingActionId === `booking-chat-${b.id}` ? t('Opening chat...') : t('Open Chat')}
                         </button>
                         {(b.status === 'confirmed' || b.status === 'in_progress') && (
-                          <button
-                            type="button"
-                            onClick={() => void handleMarkCompleted(b)}
-                            className="px-3.5 py-2 min-h-[38px] rounded-xl bg-[#00B96B] hover:bg-[#00B96B]/90 text-white text-xs font-semibold cursor-pointer"
-                          >
-                            Mark Completed
-                          </button>
+                          <button type="button" onClick={() => void handleMarkCompleted(b)} disabled={pendingActionId === `complete-${b.id}`} className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-[#00B96B] hover:bg-[#00B96B]/90 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer">{pendingActionId === `complete-${b.id}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{pendingActionId === `complete-${b.id}` ? t('Marking complete...') : t('Mark Completed')}</button>
                         )}
                         {b.status === 'completed' && !b.reviewed && (
                           <button
@@ -491,38 +560,6 @@ export function CustomerDashboardPage() {
             </section>
           </div>
         </div>
-      )}
-
-      {/* Nearby Approved Professionals */}
-      {nearbyPros.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[var(--bc-text-primary)]">
-              Nearby Approved Professionals
-            </h2>
-            <Link to="/explore" className="text-xs font-medium text-[#4DA3FF] hover:text-[#8CC8FF]">
-              Explore all
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {nearbyPros.slice(0, 3).map((pro) => (
-              <ProfessionalCard
-                key={pro.id}
-                professional={pro}
-                onChat={(p) =>
-                  void openChatWithParticipant({
-                    customerId: firebaseUser!.uid,
-                    customerName: userProfile?.fullName || 'Customer',
-                    customerPhoto: userProfile?.photoUrl || '',
-                    professionalId: p.userId,
-                    professionalName: p.fullName,
-                    professionalPhoto: p.photoUrl || '',
-                  })
-                }
-              />
-            ))}
-          </div>
-        </section>
       )}
 
       <ConfirmBookingModal

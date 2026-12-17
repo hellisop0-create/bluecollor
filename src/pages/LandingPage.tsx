@@ -15,6 +15,7 @@ import { SubmitQuoteModal } from '../components/modals/SubmitQuoteModal';
 import { CustomerProfileModal } from '../components/modals/CustomerProfileModal';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
 import { useLocale } from '../context/LocaleContext';
+import heroImage from '../assets/images/hero_blue_collor_1797311884061.jpg';
 
 export function LandingPage() {
   const { t } = useLocale();
@@ -147,7 +148,11 @@ export function LandingPage() {
 
   return (
     <div className="max-w-[1120px] mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 pb-8 space-y-7 sm:space-y-9">
-      <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--bc-border)] bg-[var(--bc-bg-card)] p-5 sm:p-8">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--bc-border)] bg-[#10151f] p-5 sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <img src={heroImage} alt="" style={{ transform: 'scaleX(-1)' }} className="absolute inset-0 h-full w-full object-cover opacity-[0.45]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#10151f]/95 via-[#10151f]/80 to-[#10151f]/60" />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-[#2684FF]/[0.08] blur-3xl"
@@ -158,10 +163,10 @@ export function LandingPage() {
             {t('Trusted local professionals')}
           </span>
           <div className="space-y-2.5">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em] leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.04em] leading-tight text-white">
               {t('Home projects, handled by the right pros.')}
             </h1>
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--bc-text-secondary)]">
+            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-white/75">
               {t('Find trusted professionals, compare quotes, and get your next project moving.')}
             </p>
           </div>

@@ -1,4 +1,5 @@
 import { FRENCH_CITY_PRESETS, FrenchCityPreset } from '../config/marketplace';
+import { FRENCH_LOCATIONS, FrenchLocation } from './frenchLocations';
 import { calculateDistanceKm } from './geohash';
 
 const MAX_SUPPORTED_LOCATION_DISTANCE_KM = 250;
@@ -7,7 +8,7 @@ export interface BrowserLocationResult {
   ok: true;
   lat: number;
   lng: number;
-  nearestCity: FrenchCityPreset;
+  nearestCity: FrenchLocation & { postcodePrefix: string };
 }
 
 export interface BrowserLocationError {
@@ -89,19 +90,22 @@ export function requestBrowserLocation(): Promise<
   });
 }
 
-export function findNearestFrenchCity(lat: number, lng: number): FrenchCityPreset {
-  let closest = FRENCH_CITY_PRESETS[0];
+export function findNearestFrenchCity(
+  lat: number,
+  lng: number
+): FrenchLocation & { postcodePrefix: string } {
+  let closest = FRENCH_LOCATIONS[0];
   let bestDistance = Number.POSITIVE_INFINITY;
-  for (const city of FRENCH_CITY_PRESETS) {
-    const dist = calculateDistanceKm(lat, lng, city.lat, city.lng);
+  for (const location of FRENCH_LOCATIONS) {
+    const dist = calculateDistanceKm(lat, lng, location.lat, location.lng);
     if (dist < bestDistance) {
       bestDistance = dist;
-      closest = city;
+      closest = location;
     }
   }
-  return closest;
+  const preset = FRENCH_CITY_PRESETS.find((city) => city.name === closest.name);
+  return { ...closest, postcodePrefix: preset?.postcodePrefix || '' };
 }
-
 export function resolveCityCoordinates(
   cityOrArea: string,
   postcode?: string
@@ -110,10 +114,11 @@ export function resolveCityCoordinates(
   const normalizedPostcode = (postcode || '').trim();
 
   if (normalizedCity) {
-    const byName = FRENCH_CITY_PRESETS.find(
-      (c) => c.name.toLowerCase() === normalizedCity
-    );
-    if (byName) return { lat: byName.lat, lng: byName.lng, matchedPreset: byName };
+    const byName = FRENCH_LOCATIONS.find((location) => location.name.toLocaleLowerCase('fr') === normalizedCity);
+    if (byName) {
+      const matchedPreset = FRENCH_CITY_PRESETS.find((city) => city.name === byName.name);
+      return { lat: byName.lat, lng: byName.lng, matchedPreset };
+    }
   }
 
   if (normalizedPostcode.length >= 2) {

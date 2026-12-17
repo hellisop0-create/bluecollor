@@ -3,6 +3,17 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 export type AppLanguage = 'en' | 'fr';
 
 const french: Record<string, string> = {
+  'Remove job': 'Retirer la demande',
+  'Search French cities...': 'Rechercher une ville...',
+  'No locations found': 'Aucun lieu trouv\u00e9.',
+  'Confirm remove job': 'Voulez-vous retirer cette demande ? Les professionnels ne la verront plus.',
+  'Job removed': 'Demande retir\u00e9e.',
+  'Could not remove job': 'Impossible de retirer la demande. Veuillez r\u00e9essayer.',
+  'Removing...': 'Retrait en cours...',
+  'Declining...': 'Refus en cours...',
+  'Marking complete...': 'Finalisation en cours...',
+  'Opening chat...': 'Ouverture de la conversation...',
+  'Could not complete action': 'Impossible de terminer cette action.',
   Home: 'Accueil', Explore: 'Explorer', 'Post Job': 'Publier une demande', Chats: 'Messages',
   Profile: 'Profil', Jobs: 'Missions', Bookings: 'Réservations', Admin: 'Administration',
   'Main navigation': 'Navigation principale', 'Kaarshud Home': 'Accueil Kaarshud',

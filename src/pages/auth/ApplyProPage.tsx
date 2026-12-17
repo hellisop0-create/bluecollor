@@ -5,7 +5,6 @@ import {
   Lock,
   User as UserIcon,
   Phone,
-  MapPin,
   Upload,
   CheckCircle2,
   AlertCircle,
@@ -24,6 +23,8 @@ import { uploadFileToStorage } from '../../services/firebase/storage';
 import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../../config/marketplace';
 import { ApplicationReviewModal } from '../../components/modals/ApplicationReviewModal';
 import { CustomSelect } from '../../components/common/CustomSelect';
+import { FrenchLocationSelect } from '../../components/common/FrenchLocationSelect';
+import { FrenchLocation } from '../../utils/frenchLocations';
 import { requestBrowserLocation, resolveCityCoordinates } from '../../utils/geolocation';
 import { isValidEmail, isValidFrenchPhoneNumber, isValidFrenchPostalCode } from '../../utils/validation';
 import { useLocale } from '../../context/LocaleContext';
@@ -105,16 +106,13 @@ export function ApplyProPage() {
     }
   };
 
-  const handleSelectCityPreset = (presetName: string) => {
-    setCity(presetName);
-    const match = FRENCH_CITY_PRESETS.find((c) => c.name === presetName);
-    if (match) {
-      setPostcode(match.postcodePrefix);
-      setCoords({ lat: match.lat, lng: match.lng });
-      if (!serviceAreasText.trim()) setServiceAreasText(match.name);
-    }
+  const handleSelectCity = (location: FrenchLocation) => {
+    setCity(location.name);
+    setCoords({ lat: location.lat, lng: location.lng });
+    const preset = FRENCH_CITY_PRESETS.find((item) => item.name === location.name);
+    setPostcode(preset?.postcodePrefix || '');
+    if (!serviceAreasText.trim()) setServiceAreasText(location.name);
   };
-
   const handleGoogleContinue = async () => {
     setError('');
     setLoading(true);
@@ -472,23 +470,14 @@ export function ApplyProPage() {
                 <label className="block text-xs font-medium text-[var(--bc-text-secondary)] mb-1">
                   {t('City')}
                 </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
-                  <input
-                    type="text"
-                    required
-                    list="fr-cities-pro"
-                    value={city}
-                    onChange={(e) => handleSelectCityPreset(e.target.value)}
-                    placeholder={t('e.g., Paris, Lyon')}
-                    className="bc-input bc-input-icon"
-                  />
-                  <datalist id="fr-cities-pro">
-                    {FRENCH_CITY_PRESETS.map((c) => (
-                      <option key={c.name} value={c.name} />
-                    ))}
-                  </datalist>
-                </div>
+              <FrenchLocationSelect
+                  value={city}
+                  onChange={(value) => { setCity(value); setCoords(null); }}
+                  onSelect={handleSelectCity}
+                  ariaLabel={t('City')}
+                  placeholder={t('e.g., Paris, Lyon')}
+                  required
+                />
               </div>
 
               <div>
