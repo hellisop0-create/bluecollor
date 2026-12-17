@@ -115,16 +115,7 @@ export async function logoutUser(): Promise<void> {
 }
 
 export async function checkIsAdmin(user: User): Promise<boolean> {
-  if (user.email === BOOTSTRAP_ADMIN_EMAIL && user.emailVerified) {
-    return true;
-  }
-  const path = `admins/${user.uid}`;
-  try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    return snap.exists();
-  } catch {
-    return false;
-  }
+  return user.emailVerified && user.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
 }
 
 export async function getUserProfile(uid: string): Promise<UserAccount | null> {

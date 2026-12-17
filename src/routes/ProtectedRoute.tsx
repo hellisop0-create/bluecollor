@@ -34,7 +34,7 @@ export function ProtectedRoute({
 
   if (allowedRoles && allowedRoles.length > 0) {
     const hasAccess =
-      isAdmin || (effectiveRole !== null && allowedRoles.includes(effectiveRole));
+      isAdmin || (effectiveRole !== null && effectiveRole !== 'admin' && allowedRoles.includes(effectiveRole));
     if (!hasAccess) {
       return <Navigate to="/" replace />;
     }

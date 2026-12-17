@@ -157,10 +157,12 @@
     transform 180ms ease;
 }
 
-.bc-service-card:hover {
-  background: var(--bc-bg-elevated);
-  border-color: #383C47;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .bc-service-card:hover {
+    background: var(--bc-bg-elevated);
+    border-color: #383C47;
+    transform: translateY(-2px);
+  }
 }
 
 .bc-badge-verified {
@@ -258,8 +260,7 @@
   outline-offset: 3px;
 }
 
-.bc-surface:focus-within,
-.bc-service-card:focus-within {
+.bc-surface:focus-within {
   border-color: rgba(77, 163, 255, 0.65);
   box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.08);
 }

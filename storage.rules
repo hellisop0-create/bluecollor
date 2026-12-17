@@ -38,7 +38,7 @@ service firebase.storage {
     match /credentials/{userId}/{fileName} {
       allow read: if request.auth != null && (
         request.auth.uid == userId ||
-        request.auth.token.email == 'grandszaheer01@gmail.com'
+        (request.auth.token.email_verified == true && request.auth.token.email == 'grandszaheer01@gmail.com')
       );
       allow write: if isSignedIn() && request.auth.uid == userId && isImageOrPdf();
     }
