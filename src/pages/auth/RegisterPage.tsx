@@ -329,6 +329,10 @@ export function RegisterPage() {
     { value: '+263', label: "Zimbabwe (+ 263)" },
   );
 
+  const uniquePhoneCountryOptions = Array.from(
+    new Map(phoneCountryOptions.map((option) => [option.label.toLowerCase(), option])).values()
+  );
+
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
   usePostAuthRedirect(checkingSignup || verificationPending || needsProfileCompletion);
   const handleVerifiedEmailContinue = async () => {
@@ -649,7 +653,7 @@ export function RegisterPage() {
               <CustomSelect
                 value={countryCode}
                 onChange={setCountryCode}
-                options={phoneCountryOptions}
+                options={uniquePhoneCountryOptions}
                 ariaLabel="Country calling code"
                 searchable
                 searchPlaceholder="Find country or code..."
