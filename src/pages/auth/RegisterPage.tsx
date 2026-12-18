@@ -291,18 +291,20 @@ export function RegisterPage() {
     { value: '+263', label: "Zimbabwe (+ 263)" },
 ];
 
-  const uniquePhoneCountryOptions = Array.from(
-    new Map(
-      phoneCountryOptions.map((option) => [
-        option.label
-          .toLocaleLowerCase()
-          .replace(/\(\+.*$/, '')
-          .replace(/[^\p{L}\p{N}]+/gu, ' ')
-          .trim(),
-        option,
-      ])
-    ).values()
-  );
+  const uniquePhoneCountryOptions = [{ value: '+33', label: 'France (+ 033)' }];
+
+  const countryCodeShortNames: Record<string, string> = {
+    '+1': 'US',
+    '+33': 'FR',
+    '+44': 'UK',
+    '+49': 'DE',
+    '+91': 'IN',
+    '+92': 'PK',
+    '+34': 'ES',
+    '+39': 'IT',
+    '+61': 'AU',
+    '+971': 'AE',
+  };
 
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
   usePostAuthRedirect(checkingSignup || verificationPending || needsProfileCompletion);
@@ -626,9 +628,7 @@ export function RegisterPage() {
                 onChange={setCountryCode}
                 options={uniquePhoneCountryOptions}
                 ariaLabel="Country calling code"
-                selectedLabel={countryCode}
-                searchable
-                searchPlaceholder="Find country or code..."
+                selectedLabel={`${countryCodeShortNames[countryCode] || ''} ${countryCode}`.trim()}
                 className="w-full phone-country-select"
               />
               <div className="relative">
