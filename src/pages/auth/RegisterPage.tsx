@@ -21,7 +21,8 @@ import {
   getUserProfile,
   logoutUser,
 } from '../../services/auth/authService';
-import { isValidEmail, isValidFrenchPhoneNumber } from '../../utils/validation';
+import { isValidEmail } from '../../utils/validation';
+import { CustomSelect } from '../../components/common/CustomSelect';
 import { usePostAuthRedirect } from '../../hooks/usePostAuthRedirect';
 import { useLocale } from '../../context/LocaleContext';
 
@@ -35,6 +36,7 @@ export function RegisterPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+33');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -44,6 +46,19 @@ export function RegisterPage() {
   const [notice, setNotice] = useState('');
   const [checkingSignup, setCheckingSignup] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
+
+  const phoneCountryOptions = [
+    { value: '+33', label: '🇫🇷 +33 France' },
+    { value: '+44', label: '🇬🇧 +44 United Kingdom' },
+    { value: '+1', label: '🇺🇸 +1 United States / Canada' },
+    { value: '+92', label: '🇵🇰 +92 Pakistan' },
+    { value: '+91', label: '🇮🇳 +91 India' },
+    { value: '+971', label: '🇦🇪 +971 UAE' },
+    { value: '+49', label: '🇩🇪 +49 Germany' },
+    { value: '+34', label: '🇪🇸 +34 Spain' },
+    { value: '+39', label: '🇮🇹 +39 Italy' },
+    { value: '+61', label: '🇦🇺 +61 Australia' },
+  ];
 
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
   usePostAuthRedirect(checkingSignup || verificationPending || needsProfileCompletion);
@@ -131,8 +146,10 @@ export function RegisterPage() {
       return;
     }
 
-    if (phone.trim() && !isValidFrenchPhoneNumber(phone)) {
-      setError('Please enter a valid French phone number (for example, +33 6 12 34 56 78).');
+    const normalizedPhone = phone.replace(/\D/g, '');
+    const fullPhone = normalizedPhone ? `${countryCode}${normalizedPhone}` : '';
+    if (fullPhone && !/^\+\d{7,15}$/.test(fullPhone)) {
+      setError('Please enter a valid phone number with the selected country code.');
       return;
     }
 
@@ -155,7 +172,7 @@ export function RegisterPage() {
         email,
         password,
         fullName,
-        phone,
+        phone: fullPhone,
         country: 'France',
         role: selectedRole,
       });
@@ -359,16 +376,25 @@ export function RegisterPage() {
               {t('Phone Number')}
             </label>
 
-            <div className="relative">
-              <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
-
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+33 6 12 34 56 78"
-                className="bc-input bc-input-icon"
+            <div className="grid grid-cols-[minmax(132px,0.85fr)_1.15fr] gap-2">
+              <CustomSelect
+                value={countryCode}
+                onChange={setCountryCode}
+                options={phoneCountryOptions}
+                ariaLabel="Country calling code"
+                searchable
+                searchPlaceholder="Find country or code..."
               />
+              <div className="relative">
+                <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                  placeholder="6 12 34 56 78"
+                  className="bc-input bc-input-icon"
+                />
+              </div>
             </div>
           </div>
 
