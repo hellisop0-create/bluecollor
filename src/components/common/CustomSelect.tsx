@@ -136,7 +136,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             const isSelected = option.value === value;
             return (
               <button
-                key={option.value}
+                key={`${option.value}-${option.label}`}
                 type="button"
                 role="option"
                 aria-selected={isSelected}

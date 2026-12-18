@@ -85,7 +85,7 @@ export function RegisterPage() {
     { value: '+998', label: '+998 Uzbekistan' }
   );
 
-+  phoneCountryOptions.push(
+  phoneCountryOptions.push(
     { value: '+1', label: "United States and Canada (+ 001)" },
     { value: '+93', label: "Afghanistan (+ 093)" },
     { value: '+355', label: "Albania (+ 355)" },
