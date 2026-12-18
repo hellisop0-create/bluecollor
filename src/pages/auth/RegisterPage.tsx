@@ -60,6 +60,7 @@ export function RegisterPage() {
     { value: '+61', label: '🇦🇺 +61 Australia' },
   ];
 
+  phoneCountryOptions.length = 0;
   phoneCountryOptions.push(
     { value: '+20', label: '+20 Egypt' }, { value: '+27', label: '+27 South Africa' },
     { value: '+30', label: '+30 Greece' }, { value: '+31', label: '+31 Netherlands' },
@@ -85,6 +86,7 @@ export function RegisterPage() {
     { value: '+998', label: '+998 Uzbekistan' }
   );
 
+  phoneCountryOptions.length = 0;
   phoneCountryOptions.push(
     { value: '+1', label: "United States and Canada (+ 001)" },
     { value: '+93', label: "Afghanistan (+ 093)" },
@@ -330,7 +332,16 @@ export function RegisterPage() {
   );
 
   const uniquePhoneCountryOptions = Array.from(
-    new Map(phoneCountryOptions.map((option) => [option.label.toLowerCase(), option])).values()
+    new Map(
+      phoneCountryOptions.map((option) => [
+        option.label
+          .toLocaleLowerCase()
+          .replace(/\(\+.*$/, '')
+          .replace(/[^\p{L}\p{N}]+/gu, ' ')
+          .trim(),
+        option,
+      ])
+    ).values()
   );
 
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
