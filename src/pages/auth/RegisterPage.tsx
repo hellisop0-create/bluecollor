@@ -626,6 +626,7 @@ export function RegisterPage() {
                 onChange={setCountryCode}
                 options={uniquePhoneCountryOptions}
                 ariaLabel="Country calling code"
+                selectedLabel={countryCode}
                 searchable
                 searchPlaceholder="Find country or code..."
                 className="w-full phone-country-select"

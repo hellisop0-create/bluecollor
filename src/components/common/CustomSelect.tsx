@@ -17,6 +17,7 @@ interface CustomSelectProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   noResultsText?: string;
+  selectedLabel?: string;
 }
 
 export const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -31,6 +32,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   searchable = false,
   searchPlaceholder = 'Search options...',
   noResultsText = 'No options found.',
+  selectedLabel,
 }) => {
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -96,7 +98,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 : 'truncate text-[var(--bc-text-secondary)]'
             }
           >
-            {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption ? selectedLabel || selectedOption.label : placeholder}
           </span>
         </span>
 
