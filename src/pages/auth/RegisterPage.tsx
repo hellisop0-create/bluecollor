@@ -22,7 +22,6 @@ import {
   logoutUser,
 } from '../../services/auth/authService';
 import { isValidEmail } from '../../utils/validation';
-import { CustomSelect } from '../../components/common/CustomSelect';
 import { usePostAuthRedirect } from '../../hooks/usePostAuthRedirect';
 import { useLocale } from '../../context/LocaleContext';
 
@@ -402,14 +401,18 @@ export function RegisterPage() {
             </label>
 
             <div className="grid grid-cols-[minmax(132px,0.85fr)_1.15fr] gap-2">
-              <CustomSelect
+              <select
                 value={countryCode}
-                onChange={setCountryCode}
-                options={phoneCountryOptions}
-                ariaLabel="Country calling code"
-                searchable
-                searchPlaceholder="Find country or code..."
-              />
+                onChange={(e) => setCountryCode(e.target.value)}
+                aria-label="Country calling code"
+                className="bc-input w-full cursor-pointer"
+              >
+                {phoneCountryOptions.map((option) => (
+                  <option key={`${option.value}-${option.label}`} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               <div className="relative">
                 <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />
                 <input
