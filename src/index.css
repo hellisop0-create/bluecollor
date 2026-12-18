@@ -269,6 +269,97 @@
   padding-left: 2.5rem;
 }
 
+/* Branded horizontal scrollers used by tabs, navigation and media strips. */
+.bc-horizontal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bc-blue-primary) var(--bc-bg-elevated);
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.bc-horizontal-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bc-horizontal-scroll::-webkit-scrollbar-track {
+  background: rgba(92, 94, 102, 0.28);
+  border: 1px solid var(--bc-border);
+  border-radius: 999px;
+}
+
+.bc-horizontal-scroll::-webkit-scrollbar-thumb {
+  background: var(--bc-blue-primary);
+  border-radius: 999px;
+  border: 2px solid rgba(92, 94, 102, 0.28);
+  background-clip: padding-box;
+}
+
+.bc-horizontal-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--bc-blue-bright);
+  background-clip: padding-box;
+}
+
+/* Custom tab slider: keeps the browser's native scrollbar out of the UI. */
+.bc-custom-slider-track {
+  display: block;
+  height: 8px;
+  margin: 12px 3px 3px;
+  overflow: hidden;
+  border: 1px solid var(--bc-border);
+  border-radius: 999px;
+  background: var(--bc-bg-elevated);
+  cursor: pointer;
+  touch-action: none;
+  position: relative;
+}
+
+.bc-custom-slider-content {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+
+.bc-custom-slider-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.bc-custom-slider-track.is-hidden {
+  opacity: 1;
+  background: rgba(77, 163, 255, 0.16);
+  border-color: rgba(77, 163, 255, 0.35);
+}
+
+.bc-custom-slider-thumb {
+  display: block;
+  min-width: 18px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--bc-blue-primary), var(--bc-blue-bright));
+  cursor: grab;
+  transition: background 150ms ease;
+}
+
+.bc-custom-slider-thumb:active {
+  cursor: grabbing;
+  background: var(--bc-blue-bright);
+}
+
+@media (max-width: 1023px) {
+  .bc-custom-slider-content {
+    padding-bottom: 0 !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .bc-horizontal-scroll {
+    padding-bottom: 0.75rem;
+  }
+}
+
 /* =========================================
    GLOBAL SELECT STYLING
 ========================================= */

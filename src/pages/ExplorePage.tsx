@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { FRENCH_LOCATIONS } from '../utils/frenchLocations';
 import { ProfessionalCard } from '../components/cards/ProfessionalCard';
 import { CardSkeleton, EmptyState } from '../components/common/Feedback';
+import { HorizontalScroller } from '../components/common/HorizontalScroller';
 import { CustomSelect } from '../components/common/CustomSelect';
 import { useLocale } from '../context/LocaleContext';
 
@@ -177,7 +178,7 @@ export function ExplorePage() {
               {t('Clear comparison')}
             </button>
           </div>
-          <div className="overflow-x-auto">
+          <HorizontalScroller>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--bc-border)] text-[var(--bc-text-secondary)]">
@@ -242,7 +243,7 @@ export function ExplorePage() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </HorizontalScroller>
         </section>
       )}
 

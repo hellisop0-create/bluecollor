@@ -26,6 +26,7 @@ import { uploadFileToStorage } from '../../services/firebase/storage';
 import { FRENCH_CITY_PRESETS, LEVEL_NAMES } from '../../config/marketplace';
 import { Booking, JobRequest, LevelUpgradeRequest, Quote, Review } from '../../types/marketplace';
 import { JobFeedCard } from '../../components/cards/JobFeedCard';
+import { HorizontalScroller } from '../../components/common/HorizontalScroller';
 import { SubmitQuoteModal } from '../../components/modals/SubmitQuoteModal';
 import { ApplicationReviewModal } from '../../components/modals/ApplicationReviewModal';
 import { ResilientImage } from '../../components/common/ResilientImage';
@@ -714,7 +715,7 @@ export function ProfessionalDashboardPage({
           </section>
 
           {/* Segmented Section Tabs */}
-          <div className="flex items-center gap-1.5 p-1.5 rounded-xl bg-[var(--bc-bg-secondary)] border border-[var(--bc-border)] overflow-x-auto max-w-full w-fit">
+          <HorizontalScroller className="mt-3 flex items-center gap-1.5 p-1.5 rounded-xl bg-[var(--bc-bg-secondary)] border border-[var(--bc-border)] max-w-full w-fit">
             {(
               [
                 ['overview', 'Overview & Quotes'],
@@ -736,7 +737,7 @@ export function ProfessionalDashboardPage({
                 {label}
               </button>
             ))}
-          </div>
+          </HorizontalScroller>
 
           {loading ? (
             <CardSkeleton rows={4} />

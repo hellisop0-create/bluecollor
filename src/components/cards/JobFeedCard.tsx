@@ -110,7 +110,7 @@ export function JobFeedCard({
 
         {/* Uploaded Photo Thumbnails Only When Customer Uploaded Photos */}
         {!expanded && photos.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-2">
             {photos.slice(0, 4).map((photo, idx) => (
               <div
                 key={idx}

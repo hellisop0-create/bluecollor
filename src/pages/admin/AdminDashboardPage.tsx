@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -51,6 +51,7 @@ import { StatusText } from '../../components/common/StatusText';
 import { CardSkeleton } from '../../components/common/Feedback';
 import { formatCurrency, formatDateTime } from '../../utils/formatters';
 import { useLocale } from '../../context/LocaleContext';
+import { HorizontalScroller } from '../../components/common/HorizontalScroller';
 
 type AdminTab =
   | 'overview'
@@ -61,6 +62,73 @@ type AdminTab =
   | 'deals'
   | 'settings'
   | 'logs';
+
+function AdminNavScroller({ children }: { children: React.ReactNode }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [metrics, setMetrics] = useState({ width: 100, left: 0, visible: false });
+  const [dragging, setDragging] = useState(false);
+
+  const updateMetrics = useCallback(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const maxScroll = content.scrollWidth - content.clientWidth;
+    const width = maxScroll > 0 ? Math.max(18, (content.clientWidth / content.scrollWidth) * 100) : 100;
+    const left = maxScroll > 0 ? (content.scrollLeft / maxScroll) * (100 - width) : 0;
+    setMetrics({ width, left, visible: maxScroll > 0 });
+  }, []);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    updateMetrics();
+    content.addEventListener('scroll', updateMetrics, { passive: true });
+    window.addEventListener('resize', updateMetrics);
+    return () => {
+      content.removeEventListener('scroll', updateMetrics);
+      window.removeEventListener('resize', updateMetrics);
+    };
+  }, [updateMetrics]);
+
+  const scrollFromPointer = (clientX: number) => {
+    const content = contentRef.current;
+    const track = trackRef.current;
+    if (!content || !track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    content.scrollLeft = ratio * (content.scrollWidth - content.clientWidth);
+  };
+
+  return (
+    <div className="bc-custom-slider">
+      <div ref={contentRef} className="bc-custom-slider-content flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+        {children}
+      </div>
+      <div
+        ref={trackRef}
+        className={`bc-custom-slider-track${metrics.visible ? '' : ' is-hidden'}`}
+        onPointerDown={(event) => {
+          setDragging(true);
+          scrollFromPointer(event.clientX);
+        }}
+        onPointerMove={(event) => {
+          if (dragging) scrollFromPointer(event.clientX);
+        }}
+        onPointerUp={() => setDragging(false)}
+        onPointerLeave={() => setDragging(false)}
+      >
+        <span
+          className="bc-custom-slider-thumb"
+          style={{ width: `${metrics.width}%`, left: `${metrics.left}%` }}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            setDragging(true);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export function AdminDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -331,8 +399,8 @@ export function AdminDashboardPage() {
             </h1>
             <p className="text-xs text-[var(--bc-text-secondary)] truncate">{adminEmail}</p>
           </div>
-          <div className="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
-            {navItems.map((item) => {
+          <AdminNavScroller>
+              {navItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
               return (
@@ -350,8 +418,8 @@ export function AdminDashboardPage() {
                   <span>{t(item.label)}</span>
                 </button>
               );
-            })}
-          </div>
+              })}
+          </AdminNavScroller>
         </aside>
 
         {/* Main Panel */}
@@ -414,7 +482,7 @@ export function AdminDashboardPage() {
                 <h2 className="text-xl font-bold text-[var(--bc-text-primary)]">
                   Professional Applications & Directory
                 </h2>
-                <div className="flex items-center gap-1.5 overflow-x-auto">
+                <HorizontalScroller className="flex items-center gap-1.5">
                   {(['all', 'pending', 'approved', 'rejected', 'suspended'] as const).map(
                     (statusKey) => (
                       <button
@@ -431,7 +499,7 @@ export function AdminDashboardPage() {
                       </button>
                     )
                   )}
-                </div>
+                </HorizontalScroller>
               </div>
 
               {filteredProfessionals.length === 0 ? (
