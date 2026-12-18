@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Kaarshud",
+    "slug": "kaarshud",
+    "scheme": "kaarshud",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D0E12",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.kaarshud.marketplace",
+      "supportsTablet": false,
+      "backgroundColor": "#0D0E12",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.kaarshud.marketplace",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#0D0E12",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b96d0baa-3d6b-4292-b4bf-7fe00416a992"
+      }
+    },
+    "owner": "zaheerhussain07"
+  }
+}

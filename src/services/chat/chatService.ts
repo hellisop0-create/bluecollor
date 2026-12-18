@@ -92,14 +92,36 @@ export function subscribeUserConversations(
   onData: (conversations: Conversation[]) => void
 ): Unsubscribe {
   const path = 'conversations';
-  const q = query(
+  const orderedQuery = query(
     collection(db, path),
     where('participantIds', 'array-contains', userId),
     orderBy('lastMessageAt', 'desc'),
     limit(30)
   );
+  // Keep the inbox usable while a newly-added composite index is propagating.
+  // The fallback is deliberately limited and sorted locally below.
+  const fallbackQuery = query(
+    collection(db, path),
+    where('participantIds', 'array-contains', userId),
+    limit(30)
+  );
+  let fallbackStarted = false;
+  const handleSnapshotError = (error: unknown) => {
+    if (!fallbackStarted && error instanceof Error && /index|failed-precondition/i.test(error.message)) {
+      fallbackStarted = true;
+      return onSnapshot(fallbackQuery, (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<Conversation, 'id'>),
+        }));
+        list.sort((a, b) => timestampMillis(b.lastMessageAt) - timestampMillis(a.lastMessageAt));
+        onData(list);
+      }, (fallbackError) => handleFirestoreError(fallbackError, OperationType.LIST, path));
+    }
+    handleFirestoreError(error, OperationType.LIST, path);
+  };
   return onSnapshot(
-    q,
+    orderedQuery,
     (snapshot) => {
       const list = snapshot.docs.map((d) => ({
         id: d.id,
@@ -107,10 +129,16 @@ export function subscribeUserConversations(
       }));
       onData(list);
     },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
+    handleSnapshotError
   );
+}
+
+function timestampMillis(value: unknown): number {
+  if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') {
+    return value.toMillis();
+  }
+  if (value instanceof Date) return value.getTime();
+  return 0;
 }
 
 export function subscribeConversationMessages(
