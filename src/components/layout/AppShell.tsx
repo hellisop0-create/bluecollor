@@ -70,7 +70,12 @@ export function AppShell({
 
   const enableNotifications = async () => {
     const result = await requestPushPermissionAndToken();
-    if (result.token) {
+    if (result.token || ('Notification' in window && Notification.permission === 'granted')) {
+      try {
+        localStorage.setItem(NOTIFICATION_PROMPT_KEY, 'true');
+      } catch {
+        // Ignore storage restrictions.
+      }
       setNotificationMessage('Notifications enabled. We’ll keep you updated.');
       window.setTimeout(() => setShowNotificationPrompt(false), 1400);
     } else {
