@@ -76,8 +76,7 @@ export function AppShell({
       } catch {
         // Ignore storage restrictions.
       }
-      setNotificationMessage('Notifications enabled. We’ll keep you updated.');
-      window.setTimeout(() => setShowNotificationPrompt(false), 1400);
+      setShowNotificationPrompt(false);
     } else {
       setNotificationMessage(result.reason || 'Notifications could not be enabled.');
     }
