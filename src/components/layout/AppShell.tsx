@@ -23,6 +23,8 @@ export function AppShell({
   const [locationError, setLocationError] = useState('');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
+  const [notificationPromptClosing, setNotificationPromptClosing] = useState(false);
+  const [enablingNotifications, setEnablingNotifications] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +62,9 @@ export function AppShell({
   }, []);
 
   const dismissNotificationPrompt = () => {
-    setShowNotificationPrompt(false);
+    if (enablingNotifications) return;
+    setNotificationPromptClosing(true);
+    window.setTimeout(() => setShowNotificationPrompt(false), 220);
     try {
       localStorage.setItem(NOTIFICATION_PROMPT_KEY, 'true');
     } catch {
@@ -69,6 +73,8 @@ export function AppShell({
   };
 
   const enableNotifications = async () => {
+    if (enablingNotifications) return;
+    setEnablingNotifications(true);
     const result = await requestPushPermissionAndToken();
     if (result.token || ('Notification' in window && Notification.permission === 'granted')) {
       try {
@@ -76,9 +82,11 @@ export function AppShell({
       } catch {
         // Ignore storage restrictions.
       }
-      setShowNotificationPrompt(false);
+      setNotificationPromptClosing(true);
+      window.setTimeout(() => setShowNotificationPrompt(false), 220);
     } else {
       setNotificationMessage(result.reason || 'Notifications could not be enabled.');
+      setEnablingNotifications(false);
     }
   };
 
@@ -206,12 +214,13 @@ export function AppShell({
       )}
       <LoginRequiredModal />
       {showNotificationPrompt && (
-        <div className="fixed bottom-24 right-4 z-50 w-[min(360px,calc(100vw-2rem))] bc-surface rounded-2xl border border-[var(--bc-border)] p-4 shadow-2xl">
+        <div className={`fixed bottom-24 right-4 z-50 w-[min(360px,calc(100vw-2rem))] bc-surface rounded-2xl border border-[var(--bc-border)] p-4 shadow-2xl transition-all duration-200 ease-out ${notificationPromptClosing ? 'translate-y-3 opacity-0' : 'translate-y-0 opacity-100'}`}>
           <button
             type="button"
             onClick={dismissNotificationPrompt}
+            disabled={enablingNotifications}
             aria-label="Cancel notification prompt"
-            className="absolute right-3 top-3 rounded-lg p-1 text-[var(--bc-text-secondary)] hover:bg-[var(--bc-bg-elevated)] cursor-pointer"
+            className="absolute right-3 top-3 rounded-lg p-1 text-[var(--bc-text-secondary)] hover:bg-[var(--bc-bg-elevated)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -228,8 +237,8 @@ export function AppShell({
           </div>
           {notificationMessage && <p className="mt-3 text-xs text-[var(--bc-text-secondary)]">{notificationMessage}</p>}
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={() => void enableNotifications()} className="bc-btn-primary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer">Enable</button>
-            <button type="button" onClick={dismissNotificationPrompt} className="bc-btn-secondary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="button" disabled={enablingNotifications} onClick={() => void enableNotifications()} className="bc-btn-primary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-70 disabled:cursor-wait cursor-pointer">{enablingNotifications ? 'Enabling…' : 'Enable'}</button>
+            <button type="button" disabled={enablingNotifications} onClick={dismissNotificationPrompt} className="bc-btn-secondary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">Cancel</button>
           </div>
         </div>
       )}
