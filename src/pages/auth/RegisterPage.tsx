@@ -18,13 +18,11 @@ import {
   registerWithEmail,
   signInWithGoogleAccount,
   ensureUserProfile,
-  signInWithEmail,
   getUserProfile,
   logoutUser,
 } from '../../services/auth/authService';
 import { isValidEmail, isValidFrenchPhoneNumber } from '../../utils/validation';
 import { usePostAuthRedirect } from '../../hooks/usePostAuthRedirect';
-import { getProfessionalProfile } from '../../services/professionals/professionalService';
 import { useLocale } from '../../context/LocaleContext';
 
 type SignupRole = 'customer' | 'professional';
@@ -44,51 +42,11 @@ export function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [checkingDemoWorker, setCheckingDemoWorker] = useState(false);
   const [checkingSignup, setCheckingSignup] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
-  const demoWorkerEmail = import.meta.env.VITE_DEMO_WORKER_EMAIL;
-  const demoWorkerPassword = import.meta.env.VITE_DEMO_WORKER_PASSWORD;
 
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
-  usePostAuthRedirect(checkingDemoWorker || checkingSignup || verificationPending || needsProfileCompletion);
-
-  const handleDemoWorkerSignup = async () => {
-    setError('');
-    setNotice('');
-    if (!demoWorkerEmail || !demoWorkerPassword) {
-      setError('Demo worker account is not configured. Add its email and password to your .env file.');
-      return;
-    }
-    setLoading(true);
-    setCheckingDemoWorker(true);
-    try {
-      const user = await signInWithEmail(demoWorkerEmail, demoWorkerPassword);
-      const profile = await getUserProfile(user.uid);
-      const professional = profile?.role === 'professional'
-        ? await getProfessionalProfile(user.uid)
-        : null;
-
-      if (profile?.role !== 'professional') {
-        await logoutUser();
-        await refreshProfile();
-        setError('These demo credentials belong to a client account. Configure credentials for a professional account instead.');
-        return;
-      }
-      if (professional?.status !== 'approved') {
-        await logoutUser();
-        await refreshProfile();
-        setError('This account is a worker, but its professional profile is not approved yet.');
-        return;
-      }
-      await refreshProfile();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo worker sign-up failed.');
-    } finally {
-      setCheckingDemoWorker(false);
-      setLoading(false);
-    }
-  };
+  usePostAuthRedirect(checkingSignup || verificationPending || needsProfileCompletion);
   const handleVerifiedEmailContinue = async () => {
     setError('');
     if (!firebaseUser) {
@@ -312,14 +270,6 @@ export function RegisterPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDemoWorkerSignup}
-          disabled={loading}
-          className="bc-btn-secondary w-full flex items-center justify-center px-4 py-3 min-h-[44px] rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
-        >
-          {loading ? t('Please wait...') : t('Demo Worker Signup')}
-        </button>
         {/* Google Signup */}
         <button
           type="button"
