@@ -500,8 +500,8 @@ select option {
 
   max-height: 260px;
   overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #2684ff var(--bc-bg-elevated);
   padding: 6px;
 
   background: var(--bc-bg-card);
@@ -518,7 +518,17 @@ select option {
 }
 
 .bc-dropdown-menu::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+.bc-dropdown-menu::-webkit-scrollbar-track {
+  background: var(--bc-bg-elevated);
+  border-radius: 999px;
+}
+
+.bc-dropdown-menu::-webkit-scrollbar-thumb {
+  background: #2684ff;
+  border-radius: 999px;
 }
 
 .dark .bc-dropdown-menu {
