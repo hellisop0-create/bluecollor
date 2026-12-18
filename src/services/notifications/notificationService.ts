@@ -17,6 +17,12 @@ import { handleFirestoreError, OperationType } from '../firebase/errors';
 import { NotificationItem } from '../../types/marketplace';
 import { sanitizeText } from '../../utils/validation';
 
+// VAPID public keys are safe to expose in the browser bundle. The environment
+// variable remains preferred, while this fallback keeps hosted builds working
+// when the hosting provider does not inject Vite variables during build.
+const DEFAULT_VAPID_KEY =
+  'BAh1UgAvL4lKTW_pmxbxW_6XPMawo5yrynFbbU-4V_XCuGqelI66QyecEtmZt6joDPIoG4yAE4BSJsp5PP4l_5Y';
+
 export async function createNotification(params: {
   userId: string;
   type: string;
@@ -87,7 +93,7 @@ export async function requestPushPermissionAndToken(): Promise<{
   if (!messaging) {
     return { supported: false, token: null, reason: 'Push messaging is not supported in this browser.' };
   }
-  const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+  const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY || DEFAULT_VAPID_KEY;
   if (!vapidKey) {
     return {
       supported: true,
