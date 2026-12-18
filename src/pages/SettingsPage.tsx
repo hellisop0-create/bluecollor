@@ -52,7 +52,7 @@ export function SettingsPage() {
           </div>
           <label className="rounded-xl border border-[var(--bc-border)] p-3">
             <span className="text-xs font-medium text-[var(--bc-text-secondary)]">Language</span>
-            <select value={language} onChange={(e) => setLanguage(e.target.value as 'en' | 'fr')} className="bc-input mt-2">
+            <select value={language} onChange={(e) => setLanguage(e.target.value as 'en' | 'fr')} className="bc-input mt-2 w-full appearance-none cursor-pointer">
               <option value="en">English</option><option value="fr">Français</option>
             </select>
           </label>
