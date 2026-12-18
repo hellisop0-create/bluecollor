@@ -6,6 +6,7 @@ import { useLocale } from '../context/LocaleContext';
 import { useTheme } from '../context/ThemeContext';
 import { requestPushPermissionAndToken } from '../services/notifications/notificationService';
 import { sendPasswordReset } from '../services/auth/authService';
+import { CustomSelect } from '../components/common/CustomSelect';
 
 export function SettingsPage() {
   const { firebaseUser, signOut } = useAuth();
@@ -52,9 +53,16 @@ export function SettingsPage() {
           </div>
           <label className="rounded-xl border border-[var(--bc-border)] p-3">
             <span className="text-xs font-medium text-[var(--bc-text-secondary)]">Language</span>
-            <select value={language} onChange={(e) => setLanguage(e.target.value as 'en' | 'fr')} className="bc-input mt-2 w-full appearance-none cursor-pointer">
+            <select value={language} onChange={(e) => setLanguage(e.target.value as 'en' | 'fr')} className="hidden">
               <option value="en">English</option><option value="fr">Français</option>
             </select>
+            <CustomSelect
+              value={language}
+              onChange={(value) => setLanguage(value as 'en' | 'fr')}
+              options={[{ value: 'en', label: 'English' }, { value: 'fr', label: 'Français' }]}
+              ariaLabel="Language"
+              className="mt-2"
+            />
           </label>
         </div>
       </section>
