@@ -60,6 +60,31 @@ export function RegisterPage() {
     { value: '+61', label: '🇦🇺 +61 Australia' },
   ];
 
+  phoneCountryOptions.push(
+    { value: '+20', label: '+20 Egypt' }, { value: '+27', label: '+27 South Africa' },
+    { value: '+30', label: '+30 Greece' }, { value: '+31', label: '+31 Netherlands' },
+    { value: '+32', label: '+32 Belgium' }, { value: '+41', label: '+41 Switzerland' },
+    { value: '+43', label: '+43 Austria' }, { value: '+45', label: '+45 Denmark' },
+    { value: '+46', label: '+46 Sweden' }, { value: '+47', label: '+47 Norway' },
+    { value: '+48', label: '+48 Poland' }, { value: '+52', label: '+52 Mexico' },
+    { value: '+55', label: '+55 Brazil' }, { value: '+56', label: '+56 Chile' },
+    { value: '+57', label: '+57 Colombia' }, { value: '+60', label: '+60 Malaysia' },
+    { value: '+62', label: '+62 Indonesia' }, { value: '+63', label: '+63 Philippines' },
+    { value: '+65', label: '+65 Singapore' }, { value: '+66', label: '+66 Thailand' },
+    { value: '+81', label: '+81 Japan' }, { value: '+82', label: '+82 South Korea' },
+    { value: '+86', label: '+86 China' }, { value: '+90', label: '+90 Turkey' },
+    { value: '+94', label: '+94 Sri Lanka' }, { value: '+98', label: '+98 Iran' },
+    { value: '+212', label: '+212 Morocco' }, { value: '+213', label: '+213 Algeria' },
+    { value: '+216', label: '+216 Tunisia' }, { value: '+234', label: '+234 Nigeria' },
+    { value: '+254', label: '+254 Kenya' }, { value: '+351', label: '+351 Portugal' },
+    { value: '+352', label: '+352 Luxembourg' }, { value: '+353', label: '+353 Ireland' },
+    { value: '+358', label: '+358 Finland' }, { value: '+380', label: '+380 Ukraine' },
+    { value: '+420', label: '+420 Czech Republic' }, { value: '+421', label: '+421 Slovakia' },
+    { value: '+7', label: '+7 Russia / Kazakhstan' }, { value: '+966', label: '+966 Saudi Arabia' },
+    { value: '+971', label: '+971 UAE' }, { value: '+974', label: '+974 Qatar' },
+    { value: '+998', label: '+998 Uzbekistan' }
+  );
+
   const needsProfileCompletion = Boolean(firebaseUser?.emailVerified && !loadingProfile && !userProfile);
   usePostAuthRedirect(checkingSignup || verificationPending || needsProfileCompletion);
   const handleVerifiedEmailContinue = async () => {
