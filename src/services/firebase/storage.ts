@@ -6,12 +6,14 @@ const PUBLIC_BUCKET = 'marketplace-public';
 const PRIVATE_MEDIA_BUCKET = 'marketplace-private-media';
 const PRIVATE_CREDENTIALS_BUCKET = 'marketplace-private-credentials';
 const PRIVATE_FILE_PREFIX = 'supabase-private://';
+const DEFAULT_CLOUDINARY_CLOUD_NAME = 'sozmj3tw';
+const DEFAULT_CLOUDINARY_UPLOAD_PRESET = 'sozmj3tw';
 
 let claimsReadyForUid: string | null = null;
 
 function getCloudinaryConfig() {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
+  const cloudName = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || DEFAULT_CLOUDINARY_CLOUD_NAME).trim();
+  const uploadPreset = (import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || DEFAULT_CLOUDINARY_UPLOAD_PRESET).trim();
   return cloudName && uploadPreset ? { cloudName, uploadPreset } : null;
 }
 
