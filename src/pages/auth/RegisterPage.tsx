@@ -620,7 +620,7 @@ export function RegisterPage() {
               {t('Phone Number')}
             </label>
 
-            <div className="grid grid-cols-[minmax(132px,0.85fr)_1.15fr] gap-2">
+            <div className="grid grid-cols-[minmax(210px,1.2fr)_1fr] gap-2">
               <CustomSelect
                 value={countryCode}
                 onChange={setCountryCode}
@@ -628,7 +628,7 @@ export function RegisterPage() {
                 ariaLabel="Country calling code"
                 searchable
                 searchPlaceholder="Find country or code..."
-                className="w-full"
+                className="w-full phone-country-select"
               />
               <div className="relative">
                 <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[var(--bc-text-secondary)]" />

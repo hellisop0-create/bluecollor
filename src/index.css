@@ -539,6 +539,10 @@ select option {
   background-clip: padding-box;
 }
 
+.phone-country-select .bc-dropdown-menu {
+  min-width: 280px;
+}
+
 .dark .bc-dropdown-menu {
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.4);
 }
