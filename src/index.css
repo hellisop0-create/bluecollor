@@ -501,7 +501,7 @@ select option {
   max-height: 260px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #2684ff var(--bc-bg-elevated);
+  scrollbar-color: var(--bc-blue-primary) var(--bc-bg-elevated);
   padding: 6px;
 
   background: var(--bc-bg-card);
@@ -518,17 +518,25 @@ select option {
 }
 
 .bc-dropdown-menu::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .bc-dropdown-menu::-webkit-scrollbar-track {
-  background: var(--bc-bg-elevated);
+  background: rgba(92, 94, 102, 0.28);
+  border: 1px solid var(--bc-border);
   border-radius: 999px;
 }
 
 .bc-dropdown-menu::-webkit-scrollbar-thumb {
-  background: #2684ff;
+  background: var(--bc-blue-primary);
   border-radius: 999px;
+  border: 2px solid rgba(92, 94, 102, 0.28);
+  background-clip: padding-box;
+}
+
+.bc-dropdown-menu::-webkit-scrollbar-thumb:hover {
+  background: var(--bc-blue-bright);
+  background-clip: padding-box;
 }
 
 .dark .bc-dropdown-menu {
