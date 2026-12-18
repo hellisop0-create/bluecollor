@@ -75,7 +75,19 @@ export function ChatsPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-[var(--bc-border)]">
-            {filtered.map((conv) => {
+            {filtered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center px-6 py-12 text-center text-[var(--bc-text-secondary)]">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bc-bg-elevated)]">
+                  <Search className="h-5 w-5 text-[#2684FF]" aria-hidden="true" />
+                </div>
+                <p className="text-sm font-medium text-[var(--bc-text-primary)]">
+                  {t('No conversations found')}
+                </p>
+                <p className="mt-1 text-xs">
+                  {t('Try a different name or message.')}
+                </p>
+              </div>
+            ) : filtered.map((conv) => {
               const isCustomer = conv.customerId === uid;
               const peerName = isCustomer ? conv.professionalName : conv.customerName;
               const peerPhoto = isCustomer ? conv.professionalPhoto : conv.customerPhoto;

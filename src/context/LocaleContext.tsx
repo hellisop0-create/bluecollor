@@ -176,6 +176,24 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
+// Some legacy French entries were saved once with UTF-8 bytes interpreted as
+// Latin-1. Repair those values at the translation boundary so the UI remains
+// readable without changing the translation keys or fallback behavior.
+function repairFrenchEncoding(value: string): string {
+  const replacements: Record<string, string> = {
+    'Ã€': 'À', 'Ã‰': 'É', 'Ã©': 'é', 'Ã¨': 'è', 'Ãª': 'ê', 'Ã«': 'ë',
+    'Ã®': 'î', 'Ã¯': 'ï', 'Ã´': 'ô', 'Ã¶': 'ö', 'Ã¹': 'ù', 'Ã»': 'û',
+    'Ã§': 'ç', 'Ã ': 'à', 'Ã¢': 'â', 'Ã£': 'ã', 'Ã±': 'ñ', 'Ã¸': 'ø',
+    'Ãœ': 'Ü', 'Ã–': 'Ö', 'Ã„': 'Ä', 'Ã‡': 'Ç', 'Ã…': 'Å',
+    'Ã': 'à', 'â€™': '’', 'â€¦': '…', 'â‚¬': '€', 'Â·': '·', 'Â': '', 'Å“': 'œ',
+  };
+  const repaired = Object.entries(replacements).reduce(
+    (result, [broken, fixed]) => result.split(broken).join(fixed),
+    value
+  );
+  return repaired.replace(/Ã./g, (match) => replacements[match] || match);
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>(() => {
     try {
@@ -203,7 +221,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<LocaleContextValue>(() => ({
     language,
     setLanguage,
-    t: (text) => language === 'fr' ? french[text] || text : text,
+    t: (text) => language === 'fr' ? repairFrenchEncoding(french[text] || text) : text,
   }), [language]);
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
