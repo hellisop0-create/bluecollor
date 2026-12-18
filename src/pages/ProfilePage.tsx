@@ -2,21 +2,17 @@ import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  Sun,
-  Moon,
   Upload,
   CheckCircle2,
   LayoutDashboard,
   ArrowRight,
-  LogOut,
   LocateFixed,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
-import { useTheme } from '../context/ThemeContext';
 import { updateUserProfile } from '../services/auth/authService';
 import { uploadFileToStorage } from '../services/firebase/storage';
-import { requestPushPermissionAndToken } from '../services/notifications/notificationService';
 import { FRENCH_CITY_PRESETS, SUPPORTED_COUNTRIES } from '../config/marketplace';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { CustomSelect } from '../components/common/CustomSelect';
@@ -29,9 +25,8 @@ import { useLocale } from '../context/LocaleContext';
 
 export function ProfilePage() {
   const { t } = useLocale();
-  const { firebaseUser, userProfile, effectiveRole, refreshProfile, signOut } = useAuth();
+  const { firebaseUser, userProfile, effectiveRole, refreshProfile } = useAuth();
   const { notifications, unreadNotificationsCount, markNotifRead } = useMarketplace();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState(
@@ -46,7 +41,6 @@ export function ProfilePage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [detectingLoc, setDetectingLoc] = useState(false);
-  const [pushStatus, setPushStatus] = useState('');
 
   const countryOptions = useMemo(
     () => SUPPORTED_COUNTRIES.map((c) => ({ label: c, value: c })),
@@ -120,20 +114,6 @@ export function ProfilePage() {
     }
   };
 
-  const handleEnablePush = async () => {
-    const res = await requestPushPermissionAndToken();
-    if (res.token) {
-      setPushStatus('Push notifications enabled for this browser.');
-    } else {
-      setPushStatus(res.reason || 'Push notifications are not configured.');
-    }
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/', { replace: true });
-  };
-
   return (
     <div className="max-w-[760px] mx-auto px-3.5 sm:px-6 pt-4 pb-6 space-y-4">
       <div className="bc-surface rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
@@ -153,6 +133,22 @@ export function ProfilePage() {
           </p>
         </div>
       </div>
+
+      <Link
+        to="/settings"
+        className="bc-surface rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-[#4D4F55] transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#2684FF]/10 text-[#2684FF] flex items-center justify-center">
+            <Settings className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-[var(--bc-text-primary)]">Settings</p>
+            <p className="text-xs text-[var(--bc-text-secondary)]">Alerts, appearance, language & account security</p>
+          </div>
+        </div>
+        <ArrowRight className="w-4 h-4 text-[#2684FF]" />
+      </Link>
 
       <Link
         to={
@@ -343,43 +339,7 @@ export function ProfilePage() {
         </div>
       </form>
 
-      <section className="bc-surface rounded-2xl p-4 sm:p-5 space-y-3.5">
-        <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">
-          {t('Preferences & Account')}
-        </h2>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="bc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-medium cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#F5B942]" />
-            ) : (
-              <Moon className="w-4 h-4 text-[#2684FF]" />
-            )}
-            <span>{t(theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleEnablePush}
-            className="bc-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-medium cursor-pointer"
-          >
-            <Bell className="w-4 h-4 text-[#2684FF]" />
-            <span>{t('Push Alerts')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/30 text-[#EF5350] text-xs font-semibold cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>{t('Sign Out')}</span>
-          </button>
-        </div>
-        {pushStatus && <p className="text-xs text-[var(--bc-text-secondary)]">{pushStatus}</p>}
+      <section>
         {effectiveRole === 'customer' && (
           <p className="text-xs text-[var(--bc-text-secondary)] pt-1">
             <Link to="/apply-pro" className="text-[#2684FF] hover:underline">

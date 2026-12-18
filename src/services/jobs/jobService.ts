@@ -16,6 +16,7 @@ import { handleFirestoreError, OperationType } from '../firebase/errors';
 import { JobRequest, JobStatus, ProfessionalProfile } from '../../types/marketplace';
 import { approximateCoordinates, calculateDistanceKm, encodeGeohash } from '../../utils/geohash';
 import { sanitizeText, VALIDATION_LIMITS } from '../../utils/validation';
+import { createNotification } from '../notifications/notificationService';
 
 export interface MatchedJobResult {
   job: JobRequest;
@@ -103,6 +104,18 @@ export async function createJobRequest(params: {
       accessNotes: '',
       createdAt: serverTimestamp(),
     });
+
+    await Promise.all(
+      matchedIds.map((professionalId) =>
+        createNotification({
+          userId: professionalId,
+          type: 'new_matching_job',
+          title: 'New job nearby — don’t miss it!',
+          body: `${params.title.trim()} was posted in ${params.approximateLocation}. Open it now and send a quote before another pro does.`,
+          link: '/professional/jobs',
+        })
+      )
+    );
 
     return jobRef.id;
   } catch (error) {

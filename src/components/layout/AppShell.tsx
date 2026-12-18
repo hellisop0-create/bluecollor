@@ -7,6 +7,10 @@ import { FloatingChatButton } from '../navigation/FloatingChatButton';
 import { DesktopChatDock } from '../chat/DesktopChatDock';
 import { LoginRequiredModal } from '../modals/LoginRequiredModal';
 import { useLocale } from '../../context/LocaleContext';
+import { requestPushPermissionAndToken } from '../../services/notifications/notificationService';
+import { Bell, X } from 'lucide-react';
+
+const NOTIFICATION_PROMPT_KEY = 'kaarshud_notification_prompt_dismissed';
 
 export function AppShell({
   children,
@@ -17,6 +21,8 @@ export function AppShell({
   const { language, setLanguage, t } = useLocale();
   const [open, setOpen] = useState(false);
   const [locationError, setLocationError] = useState('');
+  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,6 +47,36 @@ export function AppShell({
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
+
+  useEffect(() => {
+    if (!('Notification' in window) || Notification.permission !== 'default') return;
+    try {
+      if (localStorage.getItem(NOTIFICATION_PROMPT_KEY) === 'true') return;
+    } catch {
+      // Continue if browser storage is unavailable.
+    }
+    const timer = window.setTimeout(() => setShowNotificationPrompt(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const dismissNotificationPrompt = () => {
+    setShowNotificationPrompt(false);
+    try {
+      localStorage.setItem(NOTIFICATION_PROMPT_KEY, 'true');
+    } catch {
+      // Ignore storage restrictions.
+    }
+  };
+
+  const enableNotifications = async () => {
+    const result = await requestPushPermissionAndToken();
+    if (result.token) {
+      setNotificationMessage('Notifications enabled. We’ll keep you updated.');
+      window.setTimeout(() => setShowNotificationPrompt(false), 1400);
+    } else {
+      setNotificationMessage(result.reason || 'Notifications could not be enabled.');
+    }
+  };
 
   useEffect(() => {
     const handleLocationError = (event: Event) => {
@@ -165,6 +201,34 @@ export function AppShell({
         </div>
       )}
       <LoginRequiredModal />
+      {showNotificationPrompt && (
+        <div className="fixed bottom-24 right-4 z-50 w-[min(360px,calc(100vw-2rem))] bc-surface rounded-2xl border border-[var(--bc-border)] p-4 shadow-2xl">
+          <button
+            type="button"
+            onClick={dismissNotificationPrompt}
+            aria-label="Cancel notification prompt"
+            className="absolute right-3 top-3 rounded-lg p-1 text-[var(--bc-text-secondary)] hover:bg-[var(--bc-bg-elevated)] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <div className="flex gap-3 pr-5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2684FF]/15 text-[#2684FF]">
+              <Bell className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--bc-text-primary)]">Stay connected</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--bc-text-secondary)]">
+                Get alerts when a client posts a matching job, sends a quote update, or messages you.
+              </p>
+            </div>
+          </div>
+          {notificationMessage && <p className="mt-3 text-xs text-[var(--bc-text-secondary)]">{notificationMessage}</p>}
+          <div className="mt-4 flex gap-2">
+            <button type="button" onClick={() => void enableNotifications()} className="bc-btn-primary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer">Enable</button>
+            <button type="button" onClick={dismissNotificationPrompt} className="bc-btn-secondary flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer">Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
