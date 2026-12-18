@@ -304,10 +304,14 @@ export function AdminDashboardPage() {
       adminId,
       adminEmail,
     });
-    setNewCatName('');
-    setNewCatDesc('');
-    await refreshMarketplaceConfig();
-    setStatusNotice('Service category saved.');
+    try {
+      setNewCatName('');
+      setNewCatDesc('');
+      await refreshMarketplaceConfig();
+      setStatusNotice('Service category saved.');
+    } catch (error) {
+      setStatusNotice(error instanceof Error ? error.message : 'Could not refresh service categories.');
+    }
   };
 
   const handleRejectSubmit = async (e: React.FormEvent) => {

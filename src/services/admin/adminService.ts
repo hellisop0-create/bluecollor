@@ -327,6 +327,12 @@ export async function adminSaveCategory(params: {
       displayOrder: Number(params.category.displayOrder) || 1,
       updatedAt: serverTimestamp(),
     });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+
+  // Logging should not make a successful category write appear to fail.
+  try {
     await logAdminAction({
       adminId: params.adminId,
       adminEmail: params.adminEmail,
@@ -336,7 +342,7 @@ export async function adminSaveCategory(params: {
       details: `Saved category "${params.category.name}"`,
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    console.warn('Category saved, but admin activity log failed.', error);
   }
 }
 

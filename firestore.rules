@@ -896,7 +896,9 @@ service cloud.firestore {
     // SERVICE CATEGORIES
     // -------------------------------------------------------------------------
     match /serviceCategories/{categoryId} {
-      allow get, list: if isValidId(categoryId);
+      // Collection queries cannot validate a single wildcard ID. The document
+      // IDs are generated from sanitized slugs by the application.
+      allow get, list: if true;
       allow create, update, delete: if isValidId(categoryId) && isAdmin();
     }
 
@@ -912,7 +914,7 @@ service cloud.firestore {
     // ADMIN LOGS
     // -------------------------------------------------------------------------
     match /adminLogs/{logId} {
-      allow get, list: if isValidId(logId) && isAdmin();
+      allow get, list: if isAdmin();
       allow create: if isValidId(logId) &&
         isAdmin() &&
         isValidAdminLog(incoming()) &&
