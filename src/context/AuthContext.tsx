@@ -26,6 +26,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const PENDING_ROLE_KEY = 'blue_collor_pending_role';
+const LAST_VERIFIED_ROLE_KEY = 'blue_collor_last_verified_role';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -84,6 +85,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
       setUserProfile(profile);
+      try {
+        if (profile?.role) {
+          localStorage.setItem(LAST_VERIFIED_ROLE_KEY, profile.role);
+        } else {
+          localStorage.removeItem(LAST_VERIFIED_ROLE_KEY);
+        }
+      } catch {
+        // ignore storage restrictions
+      }
 
       if (profile?.role === 'professional' || !profile) {
         try {
@@ -120,6 +130,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUserProfile(null);
     setProfessionalProfile(null);
     setIsAdmin(false);
+    try {
+      localStorage.removeItem(LAST_VERIFIED_ROLE_KEY);
+    } catch {
+      // ignore storage restrictions
+    }
   }, []);
 
   const effectiveRole: UserRole | null = isAdmin

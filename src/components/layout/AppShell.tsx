@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Bell, X, ShieldAlert } from 'lucide-react';
 
 const NOTIFICATION_PROMPT_KEY = 'kaarshud_notification_prompt_dismissed';
+const LAST_VERIFIED_ROLE_KEY = 'blue_collor_last_verified_role';
 
 export function AppShell({
   children,
@@ -28,7 +29,13 @@ export function AppShell({
   const [notificationMessage, setNotificationMessage] = useState('');
   const [notificationPromptClosing, setNotificationPromptClosing] = useState(false);
   const [enablingNotifications, setEnablingNotifications] = useState(false);
-  const [showClientPaymentWarning, setShowClientPaymentWarning] = useState(false);
+  const [showClientPaymentWarning, setShowClientPaymentWarning] = useState(() => {
+    try {
+      return localStorage.getItem(LAST_VERIFIED_ROLE_KEY) === 'customer';
+    } catch {
+      return false;
+    }
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
