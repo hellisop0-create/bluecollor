@@ -21,7 +21,7 @@ export function AppShell({
   hideFooter?: boolean;
 }) {
   const { language, setLanguage, t } = useLocale();
-  const { firebaseUser, effectiveRole, authReady, loadingProfile } = useAuth();
+  const { firebaseUser, userProfile, authReady, loadingProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
@@ -55,12 +55,12 @@ export function AppShell({
   }, []);
 
   useEffect(() => {
-    if (authReady && !loadingProfile && effectiveRole === 'customer') {
+    if (authReady && !loadingProfile && userProfile?.role === 'customer') {
       setShowClientPaymentWarning(true);
-    } else if (effectiveRole !== 'customer') {
+    } else if (userProfile?.role !== 'customer') {
       setShowClientPaymentWarning(false);
     }
-  }, [authReady, loadingProfile, effectiveRole]);
+  }, [authReady, loadingProfile, userProfile?.role]);
 
   useEffect(() => {
     if (!('Notification' in window) || Notification.permission !== 'default') return;
