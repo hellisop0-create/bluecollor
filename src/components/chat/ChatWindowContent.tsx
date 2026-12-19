@@ -152,6 +152,11 @@ export function ChatWindowContent({
         </div>
       </div>
 
+      <div className="mx-3 mt-3 flex shrink-0 items-start gap-2.5 rounded-xl border border-[#D99B26]/35 bg-[#D99B26]/10 px-3 py-2.5 text-xs leading-relaxed text-[var(--bc-text-primary)]" role="note">
+        <span className="mt-0.5 text-[#D99B26]" aria-hidden="true">⚠</span>
+        <p><span className="font-semibold">Safety reminder:</span> Do not share any personal information in chat.</p>
+      </div>
+
       {/* Messages */}
       <div
         className={`flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[var(--bc-bg-main)] ${

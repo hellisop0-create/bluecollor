@@ -10,7 +10,7 @@ import { useLocale } from '../../context/LocaleContext';
 import { requestPushPermissionAndToken } from '../../services/notifications/notificationService';
 import { savePushToken } from '../../services/notifications/notificationService';
 import { useAuth } from '../../context/AuthContext';
-import { Bell, X } from 'lucide-react';
+import { Bell, X, ShieldAlert } from 'lucide-react';
 
 const NOTIFICATION_PROMPT_KEY = 'kaarshud_notification_prompt_dismissed';
 
@@ -21,13 +21,14 @@ export function AppShell({
   hideFooter?: boolean;
 }) {
   const { language, setLanguage, t } = useLocale();
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, effectiveRole, authReady, loadingProfile } = useAuth();
   const [open, setOpen] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [notificationPromptClosing, setNotificationPromptClosing] = useState(false);
   const [enablingNotifications, setEnablingNotifications] = useState(false);
+  const [showClientPaymentWarning, setShowClientPaymentWarning] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +53,14 @@ export function AppShell({
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
+
+  useEffect(() => {
+    if (authReady && !loadingProfile && effectiveRole === 'customer') {
+      setShowClientPaymentWarning(true);
+    } else if (effectiveRole !== 'customer') {
+      setShowClientPaymentWarning(false);
+    }
+  }, [authReady, loadingProfile, effectiveRole]);
 
   useEffect(() => {
     if (!('Notification' in window) || Notification.permission !== 'default') return;
@@ -219,6 +228,31 @@ export function AppShell({
         </div>
       )}
       <LoginRequiredModal />
+      {showClientPaymentWarning && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="client-payment-warning-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-[#D99B26]/40 bg-[var(--bc-bg-card)] p-6 shadow-2xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#D99B26]/15 text-[#D99B26]">
+              <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 id="client-payment-warning-title" className="text-lg font-bold text-[var(--bc-text-primary)]">Important safety warning</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--bc-text-secondary)]">
+              Never pay first to the worker. Get your work done, then pay.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowClientPaymentWarning(false)}
+              className="mt-5 w-full rounded-xl bg-[var(--bc-cta-bg)] px-4 py-3 text-sm font-semibold text-[var(--bc-cta-text)]"
+            >
+              I understand
+            </button>
+          </div>
+        </div>
+      )}
       {showNotificationPrompt && (
         <div className={`fixed bottom-24 right-4 z-50 w-[min(360px,calc(100vw-2rem))] bc-surface rounded-2xl border border-[var(--bc-border)] p-4 shadow-2xl transition-all duration-200 ease-out ${notificationPromptClosing ? 'translate-y-3 opacity-0' : 'translate-y-0 opacity-100'}`}>
           <button

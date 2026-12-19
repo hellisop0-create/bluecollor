@@ -21,11 +21,31 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   componentDidCatch(error: Error) {
     console.error('Kaarshud ErrorBoundary:', error);
+
+    // A deployment can leave an open tab with an old Vite chunk URL. Retry
+    // once so the browser fetches the current index/chunk manifest.
+    const message = error.message || '';
+    const isDynamicImportError =
+      /failed to fetch dynamically imported module|dynamically imported module|loading chunk/i.test(message);
+    if (isDynamicImportError) {
+      try {
+        const recoveryKey = 'kaarshud_dynamic_import_recovery';
+        if (!sessionStorage.getItem(recoveryKey)) {
+          sessionStorage.setItem(recoveryKey, 'true');
+          window.location.reload();
+        }
+      } catch {
+        // Keep the visible error screen if browser storage is unavailable.
+      }
+    }
   }
 
   render() {
     if (this.state.hasError) {
       let friendly = this.state.message;
+      if (/failed to fetch dynamically imported module|dynamically imported module|loading chunk/i.test(friendly)) {
+        friendly = 'A new version of the website is available. Reloading the latest version…';
+      }
       try {
         const parsed = JSON.parse(this.state.message);
         if (parsed?.error) {
