@@ -8,6 +8,8 @@ import { DesktopChatDock } from '../chat/DesktopChatDock';
 import { LoginRequiredModal } from '../modals/LoginRequiredModal';
 import { useLocale } from '../../context/LocaleContext';
 import { requestPushPermissionAndToken } from '../../services/notifications/notificationService';
+import { savePushToken } from '../../services/notifications/notificationService';
+import { useAuth } from '../../context/AuthContext';
 import { Bell, X } from 'lucide-react';
 
 const NOTIFICATION_PROMPT_KEY = 'kaarshud_notification_prompt_dismissed';
@@ -19,6 +21,7 @@ export function AppShell({
   hideFooter?: boolean;
 }) {
   const { language, setLanguage, t } = useLocale();
+  const { firebaseUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [locationError, setLocationError] = useState('');
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
@@ -76,6 +79,9 @@ export function AppShell({
     if (enablingNotifications) return;
     setEnablingNotifications(true);
     const result = await requestPushPermissionAndToken();
+    if (result.token && firebaseUser?.uid) {
+      await savePushToken(firebaseUser.uid, result.token);
+    }
     if (result.token || ('Notification' in window && Notification.permission === 'granted')) {
       try {
         localStorage.setItem(NOTIFICATION_PROMPT_KEY, 'true');

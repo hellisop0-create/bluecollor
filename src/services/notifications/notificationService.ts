@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayUnion,
   collection,
   doc,
   limit,
@@ -114,5 +115,13 @@ export async function requestPushPermissionAndToken(): Promise<{
       token: null,
       reason: error instanceof Error ? error.message : 'Unable to register push token.',
     };
+  }
+}
+
+export async function savePushToken(userId: string, token: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'users', userId), { fcmTokens: arrayUnion(token) });
+  } catch {
+    // Push registration must never interrupt the user's main flow.
   }
 }

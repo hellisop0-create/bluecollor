@@ -1,5 +1,6 @@
 import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import * as admin from 'firebase-admin';
 
 admin.initializeApp();
@@ -61,6 +62,27 @@ export const onJobCreated = onDocumentCreated('jobs/{jobId}', async (event) => {
     batch.update(event.data!.ref, { matchedProfessionalIds: matchedIds });
     await batch.commit();
   }
+});
+
+/** Sends one useful, non-spammy engagement reminder per user each day. */
+export const sendDailyEngagementNotifications = onSchedule('0 10 * * *', async () => {
+  const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+  const users = await db.collection('users').where('accountStatus', '==', 'active').limit(500).get();
+
+  await Promise.all(users.docs.map(async (userDoc) => {
+    const user = userDoc.data();
+    const ref = db.collection('notifications').doc(`${userDoc.id}_daily_${dateKey}`);
+    const title = user.role === 'professional' ? 'New opportunities are waiting' : 'Find the right help today';
+    const body = user.role === 'professional'
+      ? 'Check nearby jobs and respond early to get more opportunities.'
+      : 'Explore trusted professionals or post a job in a few quick steps.';
+    await ref.set({ userId: userDoc.id, type: 'daily_engagement', title, body, link: user.role === 'professional' ? '/professional/jobs' : '/explore', read: false, createdAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+
+    const tokens = Array.isArray(user.fcmTokens) ? user.fcmTokens.filter((token: unknown): token is string => typeof token === 'string') : [];
+    if (tokens.length) {
+      await admin.messaging().sendEachForMulticast({ tokens, notification: { title, body }, data: { link: user.role === 'professional' ? '/professional/jobs' : '/explore' } });
+    }
+  }));
 });
 
 /**
