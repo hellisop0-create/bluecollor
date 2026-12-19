@@ -10,6 +10,10 @@ const DEFAULT_CLOUDINARY_CLOUD_NAME = 'sozmj3tw';
 const DEFAULT_CLOUDINARY_UPLOAD_PRESET = 'sozmj3tw';
 
 let claimsReadyForUid: string | null = null;
+// Keep signed/public URL resolution stable across cards and rerenders. This is
+// especially useful for private media, where each resolution otherwise creates
+// another signed-URL request.
+const resolvedFileUrls = new Map<string, Promise<string>>();
 
 function getCloudinaryConfig() {
   const cloudName = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || DEFAULT_CLOUDINARY_CLOUD_NAME).trim();
@@ -105,6 +109,21 @@ export async function uploadFileToStorage(path: string, file: File): Promise<str
 
 export async function resolveStorageFileUrl(value: string): Promise<string> {
   if (!value.startsWith(PRIVATE_FILE_PREFIX)) return value;
+  const cached = resolvedFileUrls.get(value);
+  if (cached) return cached;
+
+  const resolution = resolvePrivateStorageFileUrl(value);
+  resolvedFileUrls.set(value, resolution);
+  try {
+    return await resolution;
+  } catch (error) {
+    // Do not permanently cache transient/auth failures.
+    resolvedFileUrls.delete(value);
+    throw error;
+  }
+}
+
+async function resolvePrivateStorageFileUrl(value: string): Promise<string> {
   const config = getSupabaseConfig();
   if (!config) throw new Error('Supabase Storage is not configured.');
 
